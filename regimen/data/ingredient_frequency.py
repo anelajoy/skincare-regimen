@@ -31,11 +31,81 @@ def load_products(path: Path) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+# A name longer than this is probably an unsplit list or label text, not one ingredient.
+# Same value as MAX_NAME_LEN in regimen/safety/screen.py (a test checks they match).
+LONG_NAME = 60
+PAREN_LIMIT = 80      # an opening bracket never swallows more than this many characters
+MIN_PIECES = 3        # a repair split must give at least this many pieces to count as a list
+
+# Repair step: used only when the normal split leaves a name over LONG_NAME characters.
+TRAILING_LABEL = re.compile(r"\b(?:made in|www\.|questions\??|comments\?|directions|distributed by|dist\.|warning|call us)")
+LEADING_MARKER = re.compile(r"(?<!active )(?:ingredients?|ingr[eé]dients?|composition|inci)\s*:")
+ALTERNATIVE_SEPARATORS = [r"\s*[•·|;]\s*",   # bullets, pipes, semicolons
+                          r"\s+[-–—]\s+",     # a dash with spaces around it ("aqua - glycerin")
+                          r"\.\s+",           # a full stop then a space ("aqua. glycerin.")
+                          r"[,\[\]()]"]       # last resort: commas inside brackets ("complex: [a, b, c]")
+
+
+def _tidy(part: str) -> str:
+    part = part.replace("\x00", ",")  # put the protected commas back
+    return re.sub(r"\s+", " ", part).strip(" .;:")
+
+
+def _split_on_commas(text: str) -> list[str]:
+    """Split on commas outside parentheses, so "parfum (fragrance)" stays whole."""
+    parts, depth, current = [], 0, []
+    for ch in text:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]" and depth > 0:
+            depth -= 1
+        if ch == "," and (depth == 0 or len(current) > PAREN_LIMIT):  # a bracket that never closes
+            depth = 0                                                 # must not swallow the rest
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(ch)
+    parts.append("".join(current))
+    return [p for p in (_tidy(p) for p in parts) if p]
+
+
+def _resplit(part: str) -> list[str]:
+    """Try to cut one long name into several, using bullets, spaced dashes, or full stops."""
+    for pattern in ALTERNATIVE_SEPARATORS:
+        pieces = [p for p in (_tidy(p) for p in re.split(pattern, part)) if p]
+        if len(pieces) >= MIN_PIECES:
+            result = []
+            for piece in pieces:
+                result += _resplit(piece) if len(piece) > LONG_NAME else [piece]
+            return result
+    return [part]
+
+
+def _repair(text: str) -> list[str]:
+    """Second try for a product whose first split left a long name."""
+    # 1. Cut label text after the list ("made in ...", "www....", "questions or comments?").
+    match = TRAILING_LABEL.search(text)
+    if match and match.start() > 20:
+        text = text[:match.start()]
+    # 2. If the list starts after an "ingredients :" marker with only junk before it, drop the junk.
+    markers = list(LEADING_MARKER.finditer(text))
+    if markers and text[:markers[-1].start()].count(",") <= 2:
+        text = text[markers[-1].end():]
+    # 3. Split on commas again, then try to cut any name that is still too long.
+    parts = []
+    for part in _split_on_commas(text):
+        parts += _resplit(part) if len(part) > LONG_NAME else [part]
+    return parts
+
+
 def split_ingredients(text: str) -> list[str]:
     """
     Turn one INCI string into a list of cleaned ingredient names.
     This is deliberately simple: it lowercases, removes footnote marks and
     "may contain" sections, and splits on commas that are not inside parentheses.
+    If that leaves a name over LONG_NAME characters (a list that was not separated
+    by commas, or label text around the list), _repair tries again. Products that
+    split cleanly the first time are never touched by the repair step.
     Real normalization (synonyms) happens later, in the dictionary you build.
     """
     if not isinstance(text, str) or not text.strip():
@@ -53,26 +123,9 @@ def split_ingredients(text: str) -> list[str]:
     # then a digit). Without this the name would be cut into "1" and "2-hexanediol".
     text = re.sub(r"(?<!\w)(\d+),(?=\d)", "\\1\x00", text)
 
-    # Split on commas outside parentheses, so "parfum (fragrance)" stays whole.
-    parts, depth, current = [], 0, []
-    for ch in text:
-        if ch in "([":
-            depth += 1
-        elif ch in ")]" and depth > 0:
-            depth -= 1
-        if ch == "," and depth == 0:
-            parts.append("".join(current))
-            current = []
-        else:
-            current.append(ch)
-    parts.append("".join(current))
-
-    cleaned = []
-    for p in parts:
-        p = p.replace("\x00", ",")  # put the protected commas back
-        p = re.sub(r"\s+", " ", p).strip(" .;:")
-        if p:
-            cleaned.append(p)
+    cleaned = _split_on_commas(text)
+    if any(len(name) > LONG_NAME for name in cleaned):
+        cleaned = _repair(text)
     return cleaned
 
 
