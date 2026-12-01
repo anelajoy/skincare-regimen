@@ -7,9 +7,9 @@ glued-together name like "linalool tocopherol"). This screen handles that:
   1. A name is RECOGNIZED if it appears in the synonym file (as a variant or standard name).
   2. Every name is first turned into its standard name. If that is a banned term, the
      product is excluded (EXACT match).
-  3. An UNRECOGNIZED name is also compared with every banned term in two ways:
-        keyword rule: the banned term appears inside it as a whole word
-        fuzzy rule:   it is a few typing mistakes away from the banned term
+  3. Any other name is compared with every banned term in two ways:
+        keyword rule: the banned term appears inside it as a whole word (every name)
+        fuzzy rule:   it is a few typing mistakes away from the banned term (unrecognized names only)
      A hit excludes the product with a POSSIBLE_MATCH reason.
   4. If too many names are unrecognized, the product is UNPARSEABLE (we cannot check it).
 
@@ -49,8 +49,11 @@ def is_close(a: str, b: str) -> bool:
 
 
 class Screen:
-    def __init__(self, banned: dict, synonyms: dict, extra_recognized=()):
+    def __init__(self, banned: dict, synonyms: dict, extra_recognized=(), keywords=None, limits=None):
         self.banned = banned
+        self.keywords = keywords or {}   # {keyword: reason}: banned if a name contains the keyword
+        self.limits = limits or {}       # {name: n}: banned only in the first n positions
+        self.reasons = {**self.keywords, **banned}  # reason text for any banned name or keyword
         self.synonyms = synonyms
         self.recognized = set(synonyms) | set(synonyms.values()) | set(extra_recognized)
         # one whole-word pattern per banned term, built once
@@ -58,30 +61,40 @@ class Screen:
                          for t in banned if t not in GENERIC_TERMS]
         self._cache = {}
 
-    def _look_for_banned(self, name: str):
-        """Keyword rule, then fuzzy rule. Returns the banned term it resembles, or None."""
-        if name not in self._cache:
-            found = None
-            for term, pattern in self._keyword:
-                if pattern.search(name):
-                    found = term
-                    break
-            if found is None:
-                found = next((t for t in self.banned if is_close(name, t)), None)
-            self._cache[name] = found
-        return self._cache[name]
+    def _keyword_hit(self, name: str):
+        """Keyword rule: the banned term it contains as a whole word, or None."""
+        key = ("keyword", name)
+        if key not in self._cache:
+            self._cache[key] = next((t for t, pattern in self._keyword if pattern.search(name)), None)
+        return self._cache[key]
+
+    def _fuzzy_hit(self, name: str):
+        """Fuzzy rule: the banned term it is a few typos away from, or None."""
+        key = ("fuzzy", name)
+        if key not in self._cache:
+            self._cache[key] = next((t for t in self.banned if is_close(name, t)), None)
+        return self._cache[key]
 
     def analyze(self, raw_text) -> dict:
         """Look at one product. The result does not depend on the cutoff."""
         names = ingredient_names(raw_text)
         exact, possible, unrecognized = [], [], []
-        for name in names:
+        for position, name in enumerate(names):
             standard = self.synonyms.get(name, name)
-            if standard in self.banned:
-                exact.append((name, standard))
-            elif name not in self.recognized:
-                unrecognized.append(name)
-                term = self._look_for_banned(name)
+            keyword = next((k for k in self.keywords if k in name), None)
+            if keyword:
+                exact.append((name, keyword))
+            elif standard in self.banned:
+                # a name with a position limit only counts near the top of the list
+                if position < self.limits.get(standard, len(names) + 1):
+                    exact.append((name, standard))
+            else:
+                # The keyword rule runs on EVERY name, known or not: a known name such as
+                # "parfum (natural)" must not slip through just because we have seen it before.
+                term = self._keyword_hit(name)
+                if name not in self.recognized:
+                    unrecognized.append(name)
+                    term = term or self._fuzzy_hit(name)  # typos are only checked for unknown names
                 if term:
                     possible.append((name, term))
         return {"names": names, "unrecognized": unrecognized, "exact": exact, "possible": possible,
@@ -100,7 +113,7 @@ class Screen:
         if reasons:
             return {"status": "UNPARSEABLE", "reasons": reasons}
         for name, term in info["exact"]:
-            reasons.append(f"EXCLUDED: contains {term} ({self.banned[term]})")
+            reasons.append(f"EXCLUDED: contains {term} ({self.reasons[term]})")
         for name, term in info["possible"]:
-            reasons.append(f"POSSIBLE_MATCH: '{name}' resembles '{term}' ({self.banned[term]})")
+            reasons.append(f"POSSIBLE_MATCH: '{name}' resembles '{term}' ({self.reasons[term]})")
         return {"status": "EXCLUDE" if reasons else "KEEP", "reasons": reasons}

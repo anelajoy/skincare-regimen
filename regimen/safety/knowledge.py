@@ -36,6 +36,21 @@ def load_members(filename: str, key_column: str) -> dict:
     return members
 
 
+def load_keywords(filename: str, key_column: str) -> dict:
+    """{category or class: [keywords]} for the match = "contains" rows."""
+    keywords = {}
+    for r in _rows(filename):
+        if r["match"] == "contains":
+            keywords.setdefault(r[key_column], []).append(r["ingredient"])
+    return keywords
+
+
+def load_class_limits() -> dict:
+    """{(class, ingredient): n}: the ingredient only counts if it is in the first n positions."""
+    return {(r["class"], r["ingredient"]): int(r["position_limit"])
+            for r in _rows("ingredient_classes.csv") if r["position_limit"]}
+
+
 def load_rules() -> dict:
     """{prescription active: [conflicting class names]}"""
     return {r["active"]: [c.strip() for c in r["conflicting_ingredient_classes"].split(";") if c.strip()]
@@ -43,34 +58,62 @@ def load_rules() -> dict:
 
 
 def build_banned_terms(profile: dict, synonyms: dict = None) -> dict:
+    """Just the {banned name: reason} part of build_rules."""
+    return build_rules(profile, synonyms)["banned"]
+
+
+def build_rules(profile: dict, synonyms: dict = None) -> dict:
+    """Everything the screen needs for one user:
+        banned    {name: reason}       names that are banned
+        keywords  {keyword: reason}    banned if a name CONTAINS the keyword
+        limits    {name: n}            for conflicts from a prescription only: counts only if
+                                       the name is in the first n positions of the list
+    A name the user banned directly (allergen) is banned anywhere in the list, so it has no limit.
+    """
     synonyms = synonyms if synonyms is not None else load_synonyms()
     categories = load_members("allergen_categories.csv", "category")
+    category_keywords = load_keywords("allergen_categories.csv", "category")
     classes = load_members("ingredient_classes.csv", "class")
+    class_keywords = load_keywords("ingredient_classes.csv", "class")
+    class_limits = load_class_limits()
     rules = load_rules()
 
-    banned = {}
+    banned, keywords, limits = {}, {}, {}
+    unlimited = set()  # names banned with no position limit by at least one rule
 
-    def add(term, reason):
-        banned.setdefault(term.lower(), reason)  # first reason wins
+    def add(term, reason, from_user=False, limit=None):
+        term = term.lower()
+        banned.setdefault(term, reason)  # first reason wins
+        if from_user or limit is None:   # banned anywhere in the list: one such rule is enough
+            unlimited.add(term)
+            limits.pop(term, None)
+        elif term not in unlimited:
+            limits[term] = limit
 
     for name in profile.get("avoid_ingredients", []):
         standard = synonyms.get(name.lower(), name.lower())
-        add(standard, f"stated allergen: {name}")
+        add(standard, f"stated allergen: {name}", from_user=True)
 
     for category in profile.get("avoid_categories", []):
         category = category.lower()
         if category not in categories:  # fail loudly: a typo here would silently skip a safety rule
             raise ValueError(f"unknown allergen category: {category!r}")
-        add(category, f"stated allergen category: {category}")  # so a misspelled "fragrence" is caught
+        reason = f"stated allergen category: {category}"
+        add(category, reason, from_user=True)  # so a misspelled "fragrence" is caught
         for ingredient in categories[category]:
-            add(ingredient, f"stated allergen category: {category}")
+            add(ingredient, reason, from_user=True)
+        for keyword in category_keywords.get(category, []):
+            keywords.setdefault(keyword, reason)
 
     for drug in profile.get("prescriptions", []):
         drug = drug.lower()
         if drug not in rules:
             raise ValueError(f"prescription not in rule table: {drug!r}")
         for cls in rules[drug]:
+            reason = f"{drug} conflicts with {cls}"
             for ingredient in classes.get(cls, []):
-                add(ingredient, f"{drug} conflicts with {cls}")
+                add(ingredient, reason, limit=class_limits.get((cls, ingredient)))
+            for keyword in class_keywords.get(cls, []):
+                keywords.setdefault(keyword, reason)
 
-    return banned
+    return {"banned": banned, "keywords": keywords, "limits": limits}

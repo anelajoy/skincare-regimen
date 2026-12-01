@@ -45,6 +45,11 @@ def test_typo_and_glued_name_are_possible_matches():
     assert s.decide(s.analyze("water, peg-8 parfum"), 1.0)["status"] == "EXCLUDE"
 
 
+def test_recognized_name_containing_a_banned_word_is_still_caught():
+    s = Screen(BANNED, SYNONYMS, extra_recognized={"parfum (natural)"})  # we "know" this name
+    assert s.decide(s.analyze("water, parfum (natural)"), 1.0)["status"] == "EXCLUDE"
+
+
 def test_generic_word_inside_other_name_is_not_flagged():
     s = screen()
     assert s.decide(s.analyze("water, cetyl alcohol"), 1.0)["status"] == "KEEP"
