@@ -8,7 +8,7 @@ It reads the user's pregnancy answer and prescription list and returns one of:
 The answers follow this table:
     pregnant, unsure, trying_to_conceive   isotretinoin -> REFER; topical retinoids -> FLAG
     prefer_not_to_say                      same as pregnant, but with a neutral message
-    breastfeeding                          retinoids -> FLAG
+    breastfeeding                          isotretinoin -> REFER; other retinoids -> FLAG
     not_pregnant                           PROCEED
 "unsure" counts as pregnant. An answer that is missing or not in the table raises an
 error, so the app cannot skip this check by accident. A prescription that is not in the
@@ -55,6 +55,8 @@ def check_gate(profile: dict) -> dict:
             raise_to("REFER", f"UNKNOWN_PRESCRIPTION: {drug} is not in the rule table")
         elif status in TREATED_AS_PREGNANT and drug == "isotretinoin":
             raise_to("REFER", f"HIGH_RISK_REFERRAL: isotretinoin with pregnancy answer '{status}'")
+        elif status == "breastfeeding" and drug == "isotretinoin":  # its label: nursing mothers should not take it
+            raise_to("REFER", "HIGH_RISK_REFERRAL: isotretinoin while breastfeeding")
         elif status in TREATED_AS_PREGNANT and prescribed_retinoids(drug):
             raise_to("FLAG", f"CLINICIAN_REVIEW: {drug} with pregnancy answer '{status}'")
         elif status == "breastfeeding" and prescribed_retinoids(drug):

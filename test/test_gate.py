@@ -30,6 +30,10 @@ def test_prefer_not_to_say_uses_neutral_message():
     assert "birth" not in gate("prefer_not_to_say", "isotretinoin")["message"].lower()
 
 
+def test_breastfeeding_with_isotretinoin_is_referred():
+    assert gate("breastfeeding", "isotretinoin")["action"] == "REFER"
+
+
 def test_breastfeeding_flags_retinoids_only():
     assert gate("breastfeeding", "tretinoin")["action"] == "FLAG"
     assert gate("breastfeeding", "azelaic acid")["action"] == "PROCEED"
