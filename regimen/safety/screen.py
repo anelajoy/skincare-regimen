@@ -17,7 +17,8 @@ Everything here is plain code. No LLM is involved.
 """
 import re
 
-from regimen.data.normalize import ingredient_names
+from regimen.data.ingredient_frequency import is_long_name
+from regimen.data.normalize import ingredient_names, may_contain_names
 
 DEFAULT_CUTOFF = 0.20    # unparseable if MORE than this share of names is unrecognized
 MAX_NAME_LEN = 60        # a longer "name" is probably an unsplit list or label text
@@ -25,16 +26,25 @@ MIN_SIMILARITY = 0.85    # fuzzy rule: how alike two names must be (1.0 = identi
 GENERIC_TERMS = {"alcohol"}  # too common inside other names ("cetyl alcohol"): skip the keyword rule
 
 
-def edit_distance(a: str, b: str) -> int:
-    """Number of single-letter inserts, deletes or changes needed to turn a into b."""
+def edit_distance(a: str, b: str, limit: int = None) -> int:
+    """Number of single-letter inserts, deletes, changes or swaps of two neighbouring letters
+    needed to turn a into b ("limnoene" -> "limonene" is ONE swap: a very common typing slip).
+    With a limit, it gives up early once the answer must be above the limit and returns
+    limit + 1 (we only care whether the distance is small, and this is much faster)."""
+    two_rows_back = None
     previous = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
         current = [i]
         for j, cb in enumerate(b, 1):
-            current.append(min(previous[j] + 1,                 # delete a letter
-                               current[j - 1] + 1,              # insert a letter
-                               previous[j - 1] + (ca != cb)))   # change a letter
-        previous = current
+            cost = min(previous[j] + 1,                  # delete a letter
+                       current[j - 1] + 1,               # insert a letter
+                       previous[j - 1] + (ca != cb))     # change a letter
+            if i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                cost = min(cost, two_rows_back[j - 2] + 1)  # swap two neighbouring letters
+            current.append(cost)
+        if limit is not None and min(current) > limit and min(previous) > limit:  # every path is too costly
+            return limit + 1
+        two_rows_back, previous = previous, current
     return previous[-1]
 
 
@@ -45,7 +55,7 @@ def is_close(a: str, b: str) -> bool:
     allowed = int(longest * (1 - MIN_SIMILARITY) + 1e-9)  # most mistakes we tolerate
     if abs(len(a) - len(b)) > allowed:                    # quick reject, saves time
         return False
-    return edit_distance(a, b) <= allowed
+    return edit_distance(a, b, limit=allowed) <= allowed
 
 
 class Screen:
@@ -97,8 +107,17 @@ class Screen:
                     term = term or self._fuzzy_hit(name)  # typos are only checked for unknown names
                 if term:
                     possible.append((name, term))
+        # "May contain" names (usually colorants) are not in the main list, but the product might have
+        # them, so a banned one still excludes the product. Names with a position limit are skipped:
+        # they only matter in large amounts.
+        may_contain = []
+        for name in may_contain_names(raw_text):
+            standard = self.synonyms.get(name, name)
+            term = standard if standard in self.banned else self._keyword_hit(name)
+            if term and term not in self.limits:
+                may_contain.append((name, term))
         return {"names": names, "unrecognized": unrecognized, "exact": exact, "possible": possible,
-                "long_names": [n for n in names if len(n) > MAX_NAME_LEN]}
+                "may_contain": may_contain, "long_names": [n for n in names if is_long_name(n)]}
 
     def decide(self, info: dict, cutoff: float = DEFAULT_CUTOFF) -> dict:
         """Turn the analysis into a status (KEEP, EXCLUDE or UNPARSEABLE) plus reason codes."""
@@ -114,6 +133,8 @@ class Screen:
             return {"status": "UNPARSEABLE", "reasons": reasons}
         for name, term in info["exact"]:
             reasons.append(f"EXCLUDED: contains {term} ({self.reasons[term]})")
+        for name, term in info["may_contain"]:
+            reasons.append(f"EXCLUDED: may contain {term} ({self.reasons[term]})")
         for name, term in info["possible"]:
             reasons.append(f"POSSIBLE_MATCH: '{name}' resembles '{term}' ({self.reasons[term]})")
         return {"status": "EXCLUDE" if reasons else "KEEP", "reasons": reasons}

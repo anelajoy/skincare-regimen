@@ -15,7 +15,7 @@ its status is KEEP.
 import pandas as pd
 
 from regimen.safety.gate import check_gate
-from regimen.safety.knowledge import build_rules, load_synonyms
+from regimen.safety.knowledge import build_rules, known_names, load_synonyms
 from regimen.safety.screen import DEFAULT_CUTOFF, Screen
 
 KEEP_COLUMNS = ["code", "product_name", "brand", "product_type", "us_sold"]
@@ -28,7 +28,7 @@ def run_engine(products: pd.DataFrame, profile: dict, cutoff: float = DEFAULT_CU
         return {"gate": gate, "decisions": None}
 
     synonyms = load_synonyms()
-    rules = build_rules(profile, synonyms)
+    rules = build_rules(profile, synonyms, vocabulary=known_names(extra_recognized))
     screen = Screen(rules["banned"], synonyms, extra_recognized,
                     keywords=rules["keywords"], limits=rules["limits"])
 

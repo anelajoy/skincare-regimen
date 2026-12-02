@@ -14,6 +14,7 @@ Outputs (written next to this script):
 """
 
 import argparse
+import csv
 import re
 from collections import Counter
 from pathlib import Path
@@ -34,6 +35,25 @@ def load_products(path: Path) -> pd.DataFrame:
 # A name longer than this is probably an unsplit list or label text, not one ingredient.
 # Same value as MAX_NAME_LEN in regimen/safety/screen.py (a test checks they match).
 LONG_NAME = 60
+
+
+def _load_long_name_exceptions() -> set:
+    """A few real ingredients have names over LONG_NAME characters (knowledge/long_names.csv)."""
+    path = Path(__file__).resolve().parents[2] / "knowledge" / "long_names.csv"
+    if not path.exists():
+        return set()
+    with open(path, newline="", encoding="utf-8") as f:
+        return {row["name"].strip().lower() for row in csv.DictReader(f)}
+
+
+LONG_NAME_EXCEPTIONS = _load_long_name_exceptions()
+
+
+def is_long_name(name: str) -> bool:
+    """True if a name is too long to be one ingredient (and is not a known long ingredient)."""
+    return len(name) > LONG_NAME and name not in LONG_NAME_EXCEPTIONS
+
+
 PAREN_LIMIT = 80      # an opening bracket never swallows more than this many characters
 MIN_PIECES = 3        # a repair split must give at least this many pieces to count as a list
 
@@ -43,7 +63,9 @@ LEADING_MARKER = re.compile(r"(?<!active )(?:ingredients?|ingr[eé]dients?|compo
 ALTERNATIVE_SEPARATORS = [r"\s*[•·|;]\s*",   # bullets, pipes, semicolons
                           r"\s+[-–—]\s+",     # a dash with spaces around it ("aqua - glycerin")
                           r"\.\s+",           # a full stop then a space ("aqua. glycerin.")
-                          r"[,\[\]()]"]       # last resort: commas inside brackets ("complex: [a, b, c]")
+                          r"[,\[\]]"]         # last resort: commas inside brackets ("complex: [a, b, c]").
+                                              # Round brackets stay put: "helianthus annuus (sunflower) seed oil"
+                                              # is ONE ingredient and must not be cut at the "(".
 
 
 def _tidy(part: str) -> str:
@@ -76,7 +98,7 @@ def _resplit(part: str) -> list[str]:
         if len(pieces) >= MIN_PIECES:
             result = []
             for piece in pieces:
-                result += _resplit(piece) if len(piece) > LONG_NAME else [piece]
+                result += _resplit(piece) if is_long_name(piece) else [piece]
             return result
     return [part]
 
@@ -94,8 +116,24 @@ def _repair(text: str) -> list[str]:
     # 3. Split on commas again, then try to cut any name that is still too long.
     parts = []
     for part in _split_on_commas(text):
-        parts += _resplit(part) if len(part) > LONG_NAME else [part]
+        parts += _resplit(part) if is_long_name(part) else [part]
     return parts
+
+
+MAY_CONTAIN = r"\bmay contain\b|\[\+/-\]|\(\+/-\)|\+/-"
+
+
+def may_contain_names(text: str) -> list[str]:
+    """The names after "may contain" / "+/-" (usually colorants). split_ingredients leaves them out of
+    the ingredient list, but a safety check must still look at them: they may be in the product."""
+    if not isinstance(text, str):
+        return []
+    names = []
+    for part in re.split(MAY_CONTAIN, text.lower())[1:]:
+        part = part.replace("*", " ")
+        part = re.sub(r"(?<!\w)(\d+),(?=\d)", "\\1\x00", part)
+        names += _split_on_commas(part)
+    return names
 
 
 def split_ingredients(text: str) -> list[str]:
@@ -113,18 +151,22 @@ def split_ingredients(text: str) -> list[str]:
 
     text = text.lower()
     # Drop "may contain / +/-" sections, which list optional colorants.
-    text = re.split(r"\bmay contain\b|\[\+/-\]|\(\+/-\)|\+/-", text)[0]
+    text = re.split(MAY_CONTAIN, text)[0]
     # Drop label prefixes such as "ingredients:" or "inci:".
     text = re.sub(r"^\s*(ingredients|inci)\s*:\s*", "", text)
-    # Remove footnote marks like * or ** (often "organic").
-    text = text.replace("*", "")
+    # Remove footnote marks like * or ** (often "organic"). A space, not "": "linalool*biologique"
+    # must not become "linaloolbiologique".
+    text = text.replace("*", " ")
+    # "Active ingredients: avobenzone 3% Inactive ingredients: water" is two lists in one string:
+    # the label words mark where one list ends and the next begins, so treat them as commas.
+    text = re.sub(r"\b(?:in)?active\s+ingr[eé]dients?\s*:", ",", text)
 
     # Protect commas inside chemical numbers like "1,2-hexanediol" (a digit, a comma,
     # then a digit). Without this the name would be cut into "1" and "2-hexanediol".
     text = re.sub(r"(?<!\w)(\d+),(?=\d)", "\\1\x00", text)
 
     cleaned = _split_on_commas(text)
-    if any(len(name) > LONG_NAME for name in cleaned):
+    if any(is_long_name(name) for name in cleaned):
         cleaned = _repair(text)
     return cleaned
 
