@@ -16,13 +16,18 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from regimen.llm.drugs import normalize as drug_name
 from regimen.llm.parser import parse_profile
 
 FIELDS = ["pregnancy_status", "prescriptions", "concerns", "avoid_categories", "avoid_ingredients"]
 
 
 def normalize(field, value):
-    return value if field == "pregnancy_status" else sorted(v.lower() for v in value)
+    if field == "pregnancy_status":
+        return value
+    if field == "prescriptions":  # "minoxidil foam" and "minoxidil" are the same unknown drug
+        return sorted(drug_name(v) for v in value)
+    return sorted(v.lower() for v in value)
 
 
 def main():

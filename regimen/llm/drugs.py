@@ -19,7 +19,7 @@ import re
 from regimen.safety.knowledge import KNOWLEDGE, load_rules
 from regimen.safety.screen import edit_distance
 
-FILLER_WORDS = {"cream", "gel", "ointment", "lotion", "foam", "solution", "topical", "oral", "capsules",
+FILLER_WORDS = {"cream", "wash", "gel", "ointment", "lotion", "foam", "solution", "topical", "oral", "capsules",
                 "capsule", "pills", "pill", "tablets", "tablet", "mg", "mcg", "g", "ml", "daily", "nightly",
                 "prescription", "rx", "generic", "the", "my", "a", "of", "usp"}
 
@@ -45,6 +45,12 @@ def max_edits(name: str) -> int:
 def match_drug(typed: str, actives=None, aliases=None) -> dict:
     actives = list(actives) if actives is not None else list(load_rules())
     aliases = aliases if aliases is not None else load_aliases()
+    if "(" in typed:  # "Accutane (isotretinoin)": use it only if every part we recognize agrees
+        parts = [match_drug(part, actives, aliases) for part in re.split(r"[()]", typed) if part.strip()]
+        found = {tuple(p["actives"]) for p in parts if p["status"] == "MATCHED"}
+        if len(found) == 1:
+            return {**next(p for p in parts if p["status"] == "MATCHED"), "typed": typed}
+        return {"status": "UNKNOWN", "actives": [], "how": "none", "typed": typed}
     name = normalize(typed)
     if name in actives:
         return {"status": "MATCHED", "actives": [name], "how": "exact", "typed": typed}
