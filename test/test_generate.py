@@ -1,0 +1,102 @@
+"""Tests for the regimen generator. Run from the project folder:
+    .venv/bin/python -m pytest test/test_generate.py
+"""
+import pandas as pd
+
+from regimen.generate import generate_regimen, score_product
+
+NAMES = ["aqua", "glycerin", "panthenol", "niacinamide", "parfum", "linalool", "dimethicone", "carbomer",
+         "phenoxyethanol", "squalane", "sodium hyaluronate"]
+
+
+def product(code, ptype, ingredients, us=True, brand="B", name=None):
+    return {"code": code, "brand": brand, "product_name": name or f"{ptype} {code}", "product_type": ptype,
+            "us_sold": us, "ingredients_raw": ", ".join(ingredients)}
+
+
+def run(products, profile=None, **kw):
+    profile = {"pregnancy_status": "not_pregnant", "prescriptions": [], **(profile or {})}
+    return generate_regimen(pd.DataFrame(products), profile, extra_recognized=NAMES, **kw)
+
+
+def full_set(**overrides):
+    return [product(1, "cleanser", ["aqua", "glycerin", "carbomer", "dimethicone", "squalane"]),
+            product(2, "moisturizer", ["aqua", "glycerin", "carbomer", "dimethicone", "squalane"]),
+            product(3, "sunscreen", ["aqua", "glycerin", "carbomer", "dimethicone", "squalane"])]
+
+
+def test_score_is_the_sum_described_in_the_module():
+    parts = score_product(["glycerin", "panthenol", "parfum", "linalool"], liked={"glycerin", "panthenol"},
+                          irritants={"parfum", "linalool"}, suspects=["linalool"], us_sold=True)
+    assert parts["score"] == 2 * 2 - 2 - 3 + 1
+    assert parts["suspect_flags"] == ["linalool"]
+
+
+def test_liked_ingredients_are_capped():
+    parts = score_product(["a", "b", "c", "d", "e"], liked={"a", "b", "c", "d", "e"}, irritants=set(),
+                          suspects=[], us_sold=False)
+    assert parts["score"] == 2 * 3
+
+
+def test_refer_builds_no_regimen():
+    r = run(full_set(), {"pregnancy_status": "pregnant", "prescriptions": ["isotretinoin"]})
+    assert r["gate"]["action"] == "REFER" and r["picks"] is None and r["routine"] is None
+
+
+def test_routine_has_sunscreen_in_the_morning_only():
+    r = run(full_set())
+    assert r["routine"]["AM"] == ["cleanser", "moisturizer", "sunscreen"]
+    assert r["routine"]["PM"] == ["cleanser", "moisturizer"]
+
+
+def test_picks_the_product_that_suits_the_concern():
+    products = full_set() + [product(4, "moisturizer", ["aqua", "glycerin", "panthenol", "niacinamide", "carbomer"])]
+    r = run(products, {"concerns": ["sensitive"]})
+    assert r["picks"]["moisturizer"]["code"] == 4 and "panthenol" in r["picks"]["moisturizer"]["reason"]
+
+
+def test_a_banned_ingredient_is_never_picked_even_if_it_scores_best():
+    products = full_set() + [product(4, "moisturizer", ["aqua", "glycerin", "panthenol", "niacinamide", "parfum"])]
+    r = run(products, {"concerns": ["sensitive"], "avoid_categories": ["fragrance"]})
+    assert r["picks"]["moisturizer"]["code"] == 2
+
+
+def test_suspect_flag_demotes_a_product():
+    products = full_set() + [product(4, "moisturizer", ["aqua", "glycerin", "panthenol", "phenoxyethanol", "carbomer"])]
+    assert run(products, {"concerns": ["sensitive"]})["picks"]["moisturizer"]["code"] == 4
+    flagged = run(products, {"concerns": ["sensitive"]}, suspects=["phenoxyethanol"])
+    assert flagged["picks"]["moisturizer"]["code"] == 2
+
+
+def test_ties_go_to_the_lower_code_so_results_are_stable():
+    products = [product(9, "cleanser", ["aqua", "glycerin", "carbomer", "dimethicone", "squalane"])] + full_set()
+    assert run(products)["picks"]["cleanser"]["code"] == 1
+
+
+def test_us_only_skips_products_not_sold_in_the_us():
+    products = full_set() + [product(4, "sunscreen", ["aqua", "glycerin", "panthenol", "carbomer", "squalane"], us=False)]
+    assert run(products, {"concerns": ["sensitive"]})["picks"]["sunscreen"]["code"] == 4
+    assert run(products, {"concerns": ["sensitive"]}, us_only=True)["picks"]["sunscreen"]["code"] == 3
+
+
+def test_a_slot_with_no_safe_product_says_why():
+    products = [p for p in full_set() if p["product_type"] != "sunscreen"] + \
+               [product(5, "sunscreen", ["aqua", "glycerin", "parfum", "carbomer", "dimethicone"])]
+    r = run(products, {"avoid_categories": ["fragrance"]})
+    assert r["picks"]["sunscreen"]["product"] is None
+    assert r["picks"]["sunscreen"]["reason"].startswith("NO_SAFE_PRODUCT")
+    assert r["picks"]["cleanser"]["product"] is not None  # the other slots still work
+
+
+def test_unknown_concerns_are_reported_not_guessed():
+    assert run(full_set(), {"concerns": ["dry", "wrinkles"]})["ignored_concerns"] == ["wrinkles"]
+
+
+def test_prescription_guidance_is_attached():
+    r = run(full_set(), {"prescriptions": ["tretinoin"]})
+    assert [n["active"] for n in r["prescriptions"]] == ["tretinoin"] and r["prescriptions"][0]["guidance"]
+
+
+def test_flag_still_builds_a_regimen_with_the_notice():
+    r = run(full_set(), {"pregnancy_status": "unsure", "prescriptions": ["tacrolimus"]})
+    assert r["gate"]["action"] == "FLAG" and r["picks"]["cleanser"]["product"] is not None

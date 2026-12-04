@@ -1,0 +1,125 @@
+"""Build an AM/PM regimen from the products that survived the safety checks.
+
+    result = generate_regimen(products, profile, suspects=["linalool"])
+
+Safety comes first and is plain code (regimen.safety.engine.run_engine):
+    - a REFER from the pregnancy gate means no regimen is built at all
+    - only products with status KEEP can be chosen; this file never relaxes that
+
+Among the KEEP products of a slot (cleanser, moisturizer, sunscreen) we pick the one with the
+highest score. The score is a short sum you can read off the result:
+
+    score = 2 * (liked ingredients, at most 3)     ingredients that suit the user's concerns
+            - (irritant ingredients)               fragrance, exfoliating acids, high-alcohol astringents
+            - 3 * (suspect flags)                  the product contains an ingredient we suspect (soft constraint)
+            + 1 if sold in the US                  a ranking preference, not a rule
+
+The weights are drafts to tune. Ties are broken by the product code, so results never change
+between runs. Every pick and every slot with no pick carries a reason string.
+"""
+import csv
+
+import pandas as pd
+
+from regimen.data.ingredient_lists import standard_names
+from regimen.safety.engine import run_engine
+from regimen.safety.knowledge import KNOWLEDGE, load_members, load_synonyms
+from regimen.safety.screen import DEFAULT_CUTOFF
+
+SLOTS = ("cleanser", "moisturizer", "sunscreen")
+ROUTINE = {"AM": ("cleanser", "moisturizer", "sunscreen"), "PM": ("cleanser", "moisturizer")}
+
+LIKED_POINTS = 2
+LIKED_CAP = 3
+SUSPECT_PENALTY = 3
+US_BONUS = 1
+
+
+def load_concerns() -> dict:
+    """{concern: set of liked ingredients} from knowledge/concerns.csv"""
+    liked = {}
+    with open(KNOWLEDGE / "concerns.csv", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            liked.setdefault(row["concern"], set()).add(row["ingredient"])
+    return liked
+
+
+def irritant_names() -> set:
+    fragrance = set(load_members("allergen_categories.csv", "category")["fragrance"])
+    classes = load_members("ingredient_classes.csv", "class")
+    return fragrance | set(classes["exfoliating acids"]) | set(classes["high-alcohol astringents"])
+
+
+def prescription_notes(profile: dict) -> list:
+    """The rule-table guidance for each prescription the user listed (read straight from the file)."""
+    wanted = {d.lower() for d in profile.get("prescriptions", [])}
+    with open(KNOWLEDGE / "rules.csv", newline="", encoding="utf-8") as f:
+        return [{"active": r["active"], "guidance": r["guidance"], "risk_flags": r["risk_flags"]}
+                for r in csv.DictReader(f) if r["active"] in wanted]
+
+
+def score_product(names, liked, irritants, suspects, us_sold) -> dict:
+    """The score and the parts it is made of, for one product's standard ingredient names."""
+    liked_found = sorted(set(names) & liked)
+    irritants_found = sorted(set(names) & irritants)
+    suspects_found = sorted(set(names) & set(suspects))
+    score = (LIKED_POINTS * min(len(liked_found), LIKED_CAP) - len(irritants_found)
+             - SUSPECT_PENALTY * len(suspects_found) + (US_BONUS if us_sold else 0))
+    return {"score": score, "liked": liked_found, "irritants": irritants_found,
+            "suspect_flags": suspects_found, "us_sold": bool(us_sold)}
+
+
+def _reason(slot, parts, n_candidates) -> str:
+    bits = [f"best of {n_candidates} safe {slot}s, score {parts['score']}"]
+    if parts["liked"]:
+        bits.append("suits concerns: " + ", ".join(parts["liked"]))
+    if parts["irritants"]:
+        bits.append("irritants: " + ", ".join(parts["irritants"]))
+    if parts["suspect_flags"]:
+        bits.append("FLAG contains suspect: " + ", ".join(parts["suspect_flags"]))
+    if parts["us_sold"]:
+        bits.append("sold in the US")
+    return "INCLUDED: " + "; ".join(bits)
+
+
+def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff: float = DEFAULT_CUTOFF,
+                     extra_recognized=(), us_only: bool = False) -> dict:
+    """Returns {gate, picks, routine, prescriptions, ignored_concerns, decisions}.
+    picks: {slot: {product info, parts, reason}} or {slot: {"product": None, "reason": "NO_SAFE_PRODUCT ..."}}
+    routine: {"AM": [slots], "PM": [slots]}, or None when the gate says REFER."""
+    engine = run_engine(products, profile, cutoff, extra_recognized)
+    gate = engine["gate"]
+    if gate["action"] == "REFER":
+        return {"gate": gate, "picks": None, "routine": None, "prescriptions": [],
+                "ignored_concerns": [], "decisions": None}
+
+    concerns = load_concerns()
+    asked = [c.lower() for c in profile.get("concerns", [])]
+    ignored = [c for c in asked if c not in concerns]
+    liked = set().union(*(concerns[c] for c in asked if c in concerns)) if asked else set()
+    irritants, synonyms = irritant_names(), load_synonyms()
+
+    decisions = engine["decisions"]
+    raw = products.set_index("code")["ingredients_raw"]
+    picks = {}
+    for slot in SLOTS:
+        safe = decisions[(decisions["product_type"] == slot) & (decisions["status"] == "KEEP")]
+        if us_only:
+            safe = safe[safe["us_sold"].astype(bool)]
+        if safe.empty:
+            n_out = int(((decisions["product_type"] == slot) & (decisions["status"] != "KEEP")).sum())
+            picks[slot] = {"product": None, "reason": f"NO_SAFE_PRODUCT: none of the {slot}s passed the "
+                                                      f"safety checks ({n_out} excluded or unreadable)"}
+            continue
+        scored = []
+        for row in safe.to_dict("records"):
+            parts = score_product(standard_names(raw[row["code"]], synonyms), liked, irritants,
+                                  suspects, row["us_sold"])
+            scored.append((-parts["score"], row["code"], row, parts))
+        scored.sort(key=lambda s: (s[0], s[1]))
+        _, _, best, parts = scored[0]
+        picks[slot] = {"product": f"{best['brand']} {best['product_name']}".strip(), "code": best["code"],
+                       "parts": parts, "reason": _reason(slot, parts, len(scored))}
+    return {"gate": gate, "picks": picks, "routine": {k: list(v) for k, v in ROUTINE.items()},
+            "prescriptions": prescription_notes(profile), "ignored_concerns": ignored,
+            "decisions": decisions}
