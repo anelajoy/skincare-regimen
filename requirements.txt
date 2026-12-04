@@ -6,3 +6,4 @@ scikit-learn
 rapidfuzz
 pytest
 ruff
+anthropic

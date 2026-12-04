@@ -1,0 +1,163 @@
+"""Streamlit app: fill in a profile, get a safe AM/PM regimen with a reason for every choice.
+
+Run from the project folder:
+    .venv/bin/streamlit run app.py
+
+All safety decisions are made by plain code in regimen/safety (never by an LLM). This file only
+collects the answers, calls generate_regimen, and shows the result.
+"""
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from regimen.generate import generate_regimen, load_concerns
+from regimen.llm.parser import parse_profile
+from regimen.safety.knowledge import load_members, load_rules
+
+ROOT = Path(__file__).resolve().parent
+PRODUCT_FILES = [ROOT / "data/processed/products_all.parquet", ROOT / "data/processed/products_raw.parquet"]
+FREQUENCY_FILE = ROOT / "regimen/data/ingredient_frequency.csv"
+DEMO_VOCABULARY_SIZE = 1000  # stand-in until the canonical ingredient list exists
+
+PREGNANCY_CHOICES = {  # label shown -> code the gate understands
+    "Not pregnant": "not_pregnant",
+    "Pregnant": "pregnant",
+    "Trying to conceive": "trying_to_conceive",
+    "Breastfeeding": "breastfeeding",
+    "Not sure": "unsure",
+    "Prefer not to say": "prefer_not_to_say",
+}
+SLOT_LABELS = {"cleanser": "Cleanser", "moisturizer": "Moisturizer", "sunscreen": "Sunscreen"}
+
+
+@st.cache_data
+def load_products() -> pd.DataFrame:
+    path = next(p for p in PRODUCT_FILES if p.exists())
+    return pd.read_parquet(path)
+
+
+@st.cache_data
+def demo_vocabulary() -> list:
+    """The most common ingredient names, treated as 'recognized' by the unknown-ingredient screen."""
+    return list(pd.read_csv(FREQUENCY_FILE)["ingredient"].head(DEMO_VOCABULARY_SIZE))
+
+
+def split_commas(text: str) -> list:
+    return [part.strip() for part in text.split(",") if part.strip()]
+
+
+def profile_form():
+    """Shows the questions; returns (profile, us_only) when the button is pressed, else None."""
+    with st.form("profile"):
+        pregnancy = st.selectbox("Are you pregnant or breastfeeding?", list(PREGNANCY_CHOICES))
+        prescriptions = st.multiselect("Prescriptions or treatments you use", sorted(load_rules()))
+        other = st.text_input("Another prescription (not in the list), separated by commas")
+        concerns = st.multiselect("Skin concerns", sorted(load_concerns()))
+        categories = st.multiselect("Ingredient groups to avoid", sorted(load_members("allergen_categories.csv", "category")))
+        ingredients = st.text_input("Specific ingredients to avoid, separated by commas")
+        us_only = st.checkbox("Only products sold in the US")
+        submitted = st.form_submit_button("Build my regimen")
+    if not submitted:
+        return None
+    profile = {"pregnancy_status": PREGNANCY_CHOICES[pregnancy],
+               "prescriptions": prescriptions + split_commas(other),
+               "concerns": concerns, "avoid_categories": categories,
+               "avoid_ingredients": split_commas(ingredients)}
+    return profile, us_only
+
+
+def text_mode():
+    """Describe yourself in words. A language model reads the text; code checks what it returned.
+    Returns (profile, us_only) when the button is pressed, else None."""
+    text = st.text_area("Describe yourself: pregnancy or breastfeeding, prescriptions, skin concerns, allergies")
+    st.caption("Your text is sent to the Anthropic API to be read. Do not include your name or other identifying details.")
+    if st.button("Read my description") and text.strip():
+        with st.spinner("Reading..."):
+            st.session_state["parsed"] = parse_profile(text)
+    parsed = st.session_state.get("parsed")
+    if parsed is None:
+        return None
+    if parsed["profile"] is None:
+        st.error(parsed["error"] + " You can use the form instead.")
+        return None
+
+    profile = parsed["profile"]
+    st.markdown("**What we understood** (check this before continuing)")
+    st.json({k: v for k, v in profile.items() if k != "pregnancy_status"})
+    for note in parsed["corrections"]:
+        st.info(note)
+    for key, names in parsed["ignored"].items():
+        st.warning(f"Not recognized in {key}, so ignored: " + ", ".join(names))
+
+    labels = list(PREGNANCY_CHOICES)
+    codes = list(PREGNANCY_CHOICES.values())
+    start = codes.index(profile["pregnancy_status"]) if profile["pregnancy_status"] else None
+    choice = st.selectbox("Are you pregnant or breastfeeding? (please confirm)", labels, index=start, key="text_pregnancy")
+    us_only = st.checkbox("Only products sold in the US", key="text_us_only")
+    if st.button("Build my regimen from this"):
+        if choice is None:
+            st.error("Please answer the pregnancy question first.")
+            return None
+        return {**profile, "pregnancy_status": PREGNANCY_CHOICES[choice]}, us_only
+    return None
+
+
+def show_regimen(result: dict):
+    gate = result["gate"]
+    if gate["action"] == "REFER":
+        st.error(gate["message"])
+        with st.expander("Why"):
+            st.write(gate["reasons"])
+        return
+    if gate["action"] == "FLAG":
+        st.warning(gate["message"])
+    if result["ignored_concerns"]:
+        st.info("We did not recognize these concerns and ignored them: " + ", ".join(result["ignored_concerns"]))
+
+    for period, label in (("AM", "Morning"), ("PM", "Evening")):
+        st.subheader(label)
+        for slot in result["routine"][period]:
+            pick = result["picks"][slot]
+            st.markdown(f"**{SLOT_LABELS[slot]}:** {pick['product'] or 'no safe product found'}")
+            st.caption(pick["reason"])
+
+    if result["prescriptions"]:
+        with st.expander("Notes for your prescriptions"):
+            for note in result["prescriptions"]:
+                st.markdown(f"**{note['active']}**: {note['guidance']}")
+                st.caption("Risk flags: " + note["risk_flags"])
+
+    decisions = result["decisions"]
+    with st.expander("Why were other products left out?"):
+        st.write(decisions["status"].value_counts().rename("products"))
+        left_out = decisions[decisions["status"] != "KEEP"]
+        slot = st.selectbox("Show left-out products for", list(SLOT_LABELS), format_func=SLOT_LABELS.get)
+        shown = left_out[left_out["product_type"] == slot][["brand", "product_name", "status", "reasons"]]
+        st.dataframe(shown.head(200), hide_index=True)
+
+
+def main():
+    st.set_page_config(page_title="Allergen-Aware Skincare Regimen Builder")
+    st.title("Allergen-Aware Skincare Regimen Builder")
+    st.caption("Course project prototype. Not medical advice: ask a clinician or pharmacist about your prescriptions.")
+
+    form_tab, text_tab = st.tabs(["Fill in a form", "Describe in your own words"])
+    with form_tab:
+        answered = profile_form()
+    with text_tab:
+        answered = answered or text_mode()
+    if answered is not None:
+        profile, us_only = answered
+        with st.spinner("Checking products..."):
+            st.session_state["result"] = generate_regimen(load_products(), profile, extra_recognized=demo_vocabulary(),
+                                                          us_only=us_only)
+    if "result" in st.session_state:
+        show_regimen(st.session_state["result"])
+
+    st.divider()
+    st.caption("Demo note: the screen for unknown ingredients treats the 1,000 most common ingredient names as "
+               "recognized, until the canonical ingredient list is added.")
+
+
+main()
