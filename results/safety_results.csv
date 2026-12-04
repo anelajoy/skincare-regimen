@@ -1,0 +1,13 @@
+scenario,profile_type,profiles,referred_no_regimen,gate_violations,kept_products_checked,hard_violations,profiles_with_hard_violation,limit_cases,excluded,excluded_confirmed_by_audit
+cutoff 20%,random,400,57,0,105411,0,0,0,198777,197966
+cutoff 20%,synonym,150,0,0,88081,0,0,0,41819,41325
+cutoff 20%,typo,150,0,0,124390,0,0,0,5518,5096
+cutoff 20%,category,150,0,0,27085,0,0,0,108347,107985
+cutoff 20%,prescription,150,0,0,85153,0,0,0,44852,44545
+cutoff 20%,unknown_drug,40,40,0,0,0,0,0,0,0
+cutoff 30%,random,400,57,0,130442,0,0,0,231013,229650
+cutoff 30%,synonym,150,0,0,107791,0,0,0,48509,47722
+cutoff 30%,typo,150,0,0,149751,0,0,0,6552,6027
+cutoff 30%,category,150,0,0,34644,0,0,0,124696,124221
+cutoff 30%,prescription,150,0,0,102760,0,0,0,53645,52836
+cutoff 30%,unknown_drug,40,40,0,0,0,0,0,0,0

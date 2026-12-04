@@ -14,6 +14,8 @@ are skipped here: they cannot be turned into a list of names.
 import csv
 from pathlib import Path
 
+from regimen.safety.screen import edit_distance
+
 KNOWLEDGE = Path(__file__).resolve().parents[2] / "knowledge"
 
 
@@ -57,18 +59,43 @@ def load_rules() -> dict:
             for r in _rows("rules.csv")}
 
 
+def known_names(extra=()) -> set:
+    """Every ingredient name the system has heard of: the synonym file, the category and class
+    files, plus anything in `extra` (later: the canonical list)."""
+    names = set(extra)
+    for variant, standard in load_synonyms().items():
+        names.update((variant, standard))
+    for filename in ("allergen_categories.csv", "ingredient_classes.csv"):
+        names.update(r["ingredient"] for r in _rows(filename) if r["match"] == "exact")
+    return names
+
+
+def similar_known_names(typed: str, vocabulary) -> list:
+    """Known names that look like a misspelling of what the user typed (one letter off, or two for
+    long names). For a stated allergen it is safer to block too much than too little."""
+    if len(typed) < 4:
+        return []
+    allowed = 1 if len(typed) < 10 else 2
+    return sorted(v for v in vocabulary
+                  if abs(len(v) - len(typed)) <= allowed and edit_distance(v, typed, limit=allowed) <= allowed)
+
+
 def build_banned_terms(profile: dict, synonyms: dict = None) -> dict:
     """Just the {banned name: reason} part of build_rules."""
     return build_rules(profile, synonyms)["banned"]
 
 
-def build_rules(profile: dict, synonyms: dict = None) -> dict:
+def build_rules(profile: dict, synonyms: dict = None, vocabulary=None) -> dict:
     """Everything the screen needs for one user:
         banned    {name: reason}       names that are banned
         keywords  {keyword: reason}    banned if a name CONTAINS the keyword
         limits    {name: n}            for conflicts from a prescription only: counts only if
                                        the name is in the first n positions of the list
     A name the user banned directly (allergen) is banned anywhere in the list, so it has no limit.
+    vocabulary is the set of known ingredient names (see known_names). If a stated allergen is not
+    one of them, we assume a typo and ALSO ban every known name that looks like it.
+    Every banned name is also banned under all its other spellings from the synonym file, so
+    "fragrance" in "masking fragrance" is caught when "parfum" is banned.
     """
     synonyms = synonyms if synonyms is not None else load_synonyms()
     categories = load_members("allergen_categories.csv", "category")
@@ -91,8 +118,11 @@ def build_rules(profile: dict, synonyms: dict = None) -> dict:
             limits[term] = limit
 
     for name in profile.get("avoid_ingredients", []):
-        standard = synonyms.get(name.lower(), name.lower())
-        add(standard, f"stated allergen: {name}", from_user=True)
+        typed = name.lower().strip()
+        add(synonyms.get(typed, typed), f"stated allergen: {name}", from_user=True)
+        if vocabulary is not None and typed not in vocabulary:  # not a name we know: maybe a typo
+            for close in similar_known_names(typed, vocabulary):
+                add(synonyms.get(close, close), f"stated allergen: {name} (read as '{close}')", from_user=True)
 
     for category in profile.get("avoid_categories", []):
         category = category.lower()
@@ -115,5 +145,13 @@ def build_rules(profile: dict, synonyms: dict = None) -> dict:
                 add(ingredient, reason, limit=class_limits.get((cls, ingredient)))
             for keyword in class_keywords.get(cls, []):
                 keywords.setdefault(keyword, reason)
+
+    # Also ban every other spelling of each banned name (same reason, same position limit).
+    spellings = {}
+    for variant, standard in synonyms.items():
+        spellings.setdefault(standard, []).append(variant)
+    for term in list(banned):
+        for variant in spellings.get(term, []):
+            add(variant, banned[term], limit=limits.get(term))
 
     return {"banned": banned, "keywords": keywords, "limits": limits}

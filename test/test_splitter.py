@@ -1,12 +1,19 @@
 """Tests for the ingredient splitter. Run from the project folder:
     .venv/bin/python -m pytest test/test_splitter.py
 """
-from regimen.data.ingredient_frequency import LONG_NAME, split_ingredients
+from regimen.data.ingredient_frequency import LONG_NAME, is_long_name, split_ingredients
 from regimen.safety.screen import MAX_NAME_LEN
 
 
 def test_long_name_limit_matches_the_screen():
     assert LONG_NAME == MAX_NAME_LEN
+
+
+def test_a_real_long_ingredient_name_is_not_treated_as_junk():
+    name = "hydroxyethyl acrylate/sodium acryloyldimethyl taurate copolymer"  # 63 characters, on real labels
+    assert len(name) > LONG_NAME and is_long_name(name) is False
+    assert split_ingredients(f"water, glycerin, {name}, dimethicone") == ["water", "glycerin", name, "dimethicone"]
+    assert is_long_name("flush gently and thoroughly with water if irritation persists") is True  # label text
 
 
 def test_normal_comma_list_is_unchanged():
@@ -49,6 +56,15 @@ def test_bracketed_sub_list_is_split_as_a_last_resort():
     names = split_ingredients("water, glycerin, soothing complex: [sodium hyaluronate, magnolia officinalis bark "
                               "extract, boswellia serrata extract], dimethicone")
     assert "sodium hyaluronate" in names and "dimethicone" in names and max(map(len, names)) <= LONG_NAME
+
+
+def test_round_brackets_never_cut_an_ingredient_in_pieces():
+    # a long unsplit name goes through the last-resort split; "(sunflower)" must stay inside its ingredient
+    names = split_ingredients("water, glycerin, x" * 1 + "palmitoyl tripeptide-1 helianthus annuus (sunflower) seed oil, "
+                              "[sodium hyaluronate, magnolia officinalis bark extract, boswellia serrata extract, "
+                              "butyrospermum parkii (shea) butter, dimethicone, carbomer]")
+    assert "butyrospermum parkii (shea) butter" in names
+    assert "sunflower" not in names and "shea" not in names
 
 
 def test_text_that_cannot_be_split_stays_long():

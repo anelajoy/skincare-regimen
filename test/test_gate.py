@@ -21,6 +21,13 @@ def test_topical_retinoids_are_flagged(status):
         assert gate(status, drug)["action"] == "FLAG"
 
 
+@pytest.mark.parametrize("status", ["pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say", "breastfeeding"])
+def test_tacrolimus_and_triamcinolone_are_flagged(status):
+    for drug in ("tacrolimus", "triamcinolone acetonide"):
+        assert gate(status, drug)["action"] == "FLAG"
+    assert gate("not_pregnant", "tacrolimus", "triamcinolone acetonide")["action"] == "PROCEED"
+
+
 def test_refer_beats_flag():
     assert gate("unsure", "tretinoin", "isotretinoin")["action"] == "REFER"
 
@@ -28,6 +35,10 @@ def test_refer_beats_flag():
 def test_prefer_not_to_say_uses_neutral_message():
     assert "pregnan" not in gate("prefer_not_to_say", "isotretinoin")["message"].lower()
     assert "birth" not in gate("prefer_not_to_say", "isotretinoin")["message"].lower()
+
+
+def test_breastfeeding_with_isotretinoin_is_referred():
+    assert gate("breastfeeding", "isotretinoin")["action"] == "REFER"
 
 
 def test_breastfeeding_flags_retinoids_only():

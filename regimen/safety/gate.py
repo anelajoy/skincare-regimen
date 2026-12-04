@@ -6,9 +6,11 @@ It reads the user's pregnancy answer and prescription list and returns one of:
     PROCEED  normal regimen generation
 
 The answers follow this table:
-    pregnant, unsure, trying_to_conceive   isotretinoin -> REFER; topical retinoids -> FLAG
+    pregnant, unsure, trying_to_conceive   isotretinoin -> REFER; topical retinoids, tacrolimus,
+                                           triamcinolone -> FLAG
     prefer_not_to_say                      same as pregnant, but with a neutral message
-    breastfeeding                          retinoids -> FLAG
+    breastfeeding                          isotretinoin -> REFER; other retinoids, tacrolimus,
+                                           triamcinolone -> FLAG
     not_pregnant                           PROCEED
 "unsure" counts as pregnant. An answer that is missing or not in the table raises an
 error, so the app cannot skip this check by accident. A prescription that is not in the
@@ -21,6 +23,8 @@ from regimen.safety.knowledge import load_members, load_rules
 TREATED_AS_PREGNANT = {"pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"}
 STATUSES = TREATED_AS_PREGNANT | {"breastfeeding", "not_pregnant"}
 RANK = {"PROCEED": 0, "FLAG": 1, "REFER": 2}  # the strongest action wins
+# Not retinoids, but their labels say to use them in pregnancy only if the benefit justifies the risk
+REVIEW_IF_PREGNANT_OR_NURSING = {"tacrolimus", "triamcinolone acetonide"}
 
 MESSAGES = {  # DRAFT wording: review before showing to users
     "REFER": "We can't build a routine for this combination. Please talk to your prescriber "
@@ -55,9 +59,15 @@ def check_gate(profile: dict) -> dict:
             raise_to("REFER", f"UNKNOWN_PRESCRIPTION: {drug} is not in the rule table")
         elif status in TREATED_AS_PREGNANT and drug == "isotretinoin":
             raise_to("REFER", f"HIGH_RISK_REFERRAL: isotretinoin with pregnancy answer '{status}'")
+        elif status == "breastfeeding" and drug == "isotretinoin":  # its label: nursing mothers should not take it
+            raise_to("REFER", "HIGH_RISK_REFERRAL: isotretinoin while breastfeeding")
         elif status in TREATED_AS_PREGNANT and prescribed_retinoids(drug):
             raise_to("FLAG", f"CLINICIAN_REVIEW: {drug} with pregnancy answer '{status}'")
         elif status == "breastfeeding" and prescribed_retinoids(drug):
+            raise_to("FLAG", f"CLINICIAN_REVIEW: {drug} while breastfeeding")
+        elif status in TREATED_AS_PREGNANT and drug in REVIEW_IF_PREGNANT_OR_NURSING:
+            raise_to("FLAG", f"CLINICIAN_REVIEW: {drug} with pregnancy answer '{status}'")
+        elif status == "breastfeeding" and drug in REVIEW_IF_PREGNANT_OR_NURSING:
             raise_to("FLAG", f"CLINICIAN_REVIEW: {drug} while breastfeeding")
 
     if action == "REFER":

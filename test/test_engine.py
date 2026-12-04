@@ -62,6 +62,24 @@ def test_keyword_rules_benzoyl_peroxide_and_botanical_extract():
     assert s == ["EXCLUDE"]
 
 
+def test_misspelled_stated_allergen_is_read_as_the_known_ingredient():
+    s, r = status({**PROFILE, "avoid_ingredients": ["linalol"]}, "water, glycerin", "water, linalool")
+    assert s == ["KEEP", "EXCLUDE"] and "read as 'linalool'" in r["decisions"]["reasons"][1]
+
+
+def test_stated_allergen_with_swapped_letters_is_read_as_the_known_ingredient():
+    s, _ = status({**PROFILE, "avoid_ingredients": ["limnoene"]}, "water, glycerin", "water, limonene")
+    assert s == ["KEEP", "EXCLUDE"]
+
+
+def test_other_spellings_of_a_banned_name_are_caught_inside_longer_names():
+    # the user bans "parfum"; "fragrance" is another spelling of it, so "masking fragrance" is caught too
+    result = run_engine(products("water, masking fragrance", "water, glycerin"),
+                        {**PROFILE, "avoid_ingredients": ["parfum"]}, 1.0,
+                        extra_recognized=KNOWN | {"masking fragrance"})
+    assert list(result["decisions"]["status"]) == ["EXCLUDE", "KEEP"]
+
+
 def test_unknown_names_make_a_product_unparseable():
     s, _ = status(PROFILE, "water, mystery one, mystery two")
     assert s == ["UNPARSEABLE"]

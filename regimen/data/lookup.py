@@ -19,10 +19,11 @@ from difflib import SequenceMatcher
 
 import pandas as pd
 
+from regimen.data.ingredient_frequency import is_long_name
 from regimen.data.ingredient_lists import standard_names
 from regimen.data.normalize import ingredient_names
 from regimen.safety.knowledge import load_synonyms
-from regimen.safety.screen import MAX_NAME_LEN, edit_distance
+from regimen.safety.screen import edit_distance
 
 MATCH_SCORE = 0.85       # best match must score at least this to be used without asking
 MATCH_GAP = 0.10         # ...and beat the second-best by at least this much
@@ -60,7 +61,7 @@ def readable_names(raw_text) -> list:
     """The cleaned names of a list, or [] if it is empty or has a name over MAX_NAME_LEN
     (an unsplit list or label text, which cannot be trusted)."""
     names = ingredient_names(raw_text)
-    return names if names and all(len(n) <= MAX_NAME_LEN for n in names) else []
+    return names if names and not any(is_long_name(n) for n in names) else []
 
 
 class ProductIndex:
