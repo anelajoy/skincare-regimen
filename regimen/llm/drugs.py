@@ -2,7 +2,7 @@
 
     match_drug("Retin-A 0.025% cream")  ->  {"status": "MATCHED", "actives": ["tretinoin"], "how": "alias", ...}
     match_drug("tretinion")             ->  MATCHED by a one-letter slip (how = "fuzzy")
-    match_drug("spironolactone")        ->  {"status": "UNKNOWN", "actives": [], ...}
+    match_drug("metformin")        ->  {"status": "UNKNOWN", "actives": [], ...}
 
 Plain code, no LLM. The order of attempts is:
     1. exact match with a drug in knowledge/rules.csv

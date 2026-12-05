@@ -7,10 +7,10 @@ It reads the user's pregnancy answer and prescription list and returns one of:
 
 The answers follow this table:
     pregnant, unsure, trying_to_conceive   isotretinoin -> REFER; topical retinoids, tacrolimus,
-                                           triamcinolone -> FLAG
+                                           triamcinolone, spironolactone -> FLAG
     prefer_not_to_say                      same as pregnant, but with a neutral message
     breastfeeding                          isotretinoin -> REFER; other retinoids, tacrolimus,
-                                           triamcinolone -> FLAG
+                                           triamcinolone, spironolactone -> FLAG
     not_pregnant                           PROCEED
 "unsure" counts as pregnant. An answer that is missing or not in the table raises an
 error, so the app cannot skip this check by accident. A prescription that is not in the
@@ -23,8 +23,9 @@ from regimen.safety.knowledge import load_members, load_rules
 TREATED_AS_PREGNANT = {"pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"}
 STATUSES = TREATED_AS_PREGNANT | {"breastfeeding", "not_pregnant"}
 RANK = {"PROCEED": 0, "FLAG": 1, "REFER": 2}  # the strongest action wins
-# Not retinoids, but their labels say to use them in pregnancy only if the benefit justifies the risk
-REVIEW_IF_PREGNANT_OR_NURSING = {"tacrolimus", "triamcinolone acetonide"}
+# Not retinoids. Tacrolimus and triamcinolone labels say to use them in pregnancy only if the benefit justifies
+# the risk; spironolactone is Pregnancy Category C (feminization of male fetuses in animal studies)
+REVIEW_IF_PREGNANT_OR_NURSING = {"tacrolimus", "triamcinolone acetonide", "spironolactone"}
 
 MESSAGES = {  # DRAFT wording: review before showing to users
     "REFER": "We can't build a routine for this combination. Please talk to your prescriber "
@@ -43,7 +44,7 @@ def check_gate(profile: dict) -> dict:
 
     rules = load_rules()
     retinoids = set(load_members("ingredient_classes.csv", "class")["retinoids"])
-    prescribed_retinoids = lambda d: d in rules and d in retinoids  # noqa: E731
+    prescribed_retinoids = lambda d: d in rules and d in retinoids
 
     action, reasons = "PROCEED", []
 
