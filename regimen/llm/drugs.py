@@ -69,6 +69,12 @@ def match_drug(typed: str, actives=None, aliases=None) -> dict:
             t = min(best, key=lambda x: close[x])
             return {"status": "MATCHED", "actives": aliases.get(t, [t]), "how": "fuzzy", "typed": typed,
                     "read_as": t}
+    words = name.split()
+    if len(words) > 1:  # "differin adapalene": a brand and a generic name together
+        parts = [match_drug(w, actives, aliases) for w in words]
+        found = {tuple(p["actives"]) for p in parts if p["status"] == "MATCHED"}
+        if all(p["status"] == "MATCHED" for p in parts) and len(found) == 1:  # every word known, all agree
+            return {**parts[0], "how": "words", "typed": typed}
     return {"status": "UNKNOWN", "actives": [], "how": "none", "typed": typed}
 
 

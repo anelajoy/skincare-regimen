@@ -52,3 +52,16 @@ def test_form_words_and_parentheses():
 def test_spironolactone_and_its_brand_name_are_known():
     assert match_drug("spironolactone")["actives"] == ["spironolactone"]
     assert match_drug("Aldactone 100 mg")["actives"] == ["spironolactone"]
+
+
+def test_brand_and_generic_name_together():
+    r = match_drug("Differin adapalene")
+    assert r["actives"] == ["adapalene"] and r["how"] == "words"
+    assert match_drug("Retin-A tretinoin")["actives"] == ["tretinoin"]
+    assert match_drug("accutane isotretinoin")["actives"] == ["isotretinoin"]
+
+
+def test_words_that_disagree_or_are_unknown_are_not_guessed():
+    assert match_drug("tretinoin isotretinoin")["status"] == "UNKNOWN"  # two different drugs
+    assert match_drug("differin metformin")["status"] == "UNKNOWN"  # one word unknown
+    assert match_drug("metformin foam")["status"] == "UNKNOWN"
