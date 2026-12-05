@@ -32,7 +32,7 @@ def main():
     parser.add_argument("--proxy-top", type=int, default=0)
     args = parser.parse_args()
 
-    products = pd.read_parquet(ROOT / "data/processed/products_raw.parquet")
+    products = pd.read_parquet(ROOT / "data/processed/products_all.parquet")
     synonyms = load_synonyms()
     extra = set()
     if args.proxy_top:

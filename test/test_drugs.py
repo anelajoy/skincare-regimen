@@ -24,7 +24,7 @@ def test_isotretinoin_is_not_confused_with_tretinoin():
 
 
 def test_unknown_stays_unknown():
-    r = match_drug("spironolactone")
+    r = match_drug("metformin")
     assert r["status"] == "UNKNOWN" and r["actives"] == []
 
 
@@ -38,8 +38,8 @@ def test_combination_product_gives_two_actives():
 
 
 def test_match_all_keeps_unknown_as_typed_and_reports_corrections():
-    r = match_all(["Retin-A", "spironolactone"])
-    assert r["prescriptions"] == ["tretinoin", "spironolactone"]
+    r = match_all(["Retin-A", "metformin"])
+    assert r["prescriptions"] == ["tretinoin", "metformin"]
     assert len(r["corrections"]) == 1
 
 
@@ -47,3 +47,8 @@ def test_form_words_and_parentheses():
     assert match_drug("BPO wash")["actives"] == ["benzoyl peroxide"]
     assert match_drug("Accutane (isotretinoin)")["actives"] == ["isotretinoin"]
     assert match_drug("Accutane (tretinoin)")["status"] == "UNKNOWN"  # parts disagree: do not guess
+
+
+def test_spironolactone_and_its_brand_name_are_known():
+    assert match_drug("spironolactone")["actives"] == ["spironolactone"]
+    assert match_drug("Aldactone 100 mg")["actives"] == ["spironolactone"]

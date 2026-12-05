@@ -45,7 +45,7 @@ def test_a_normal_profile_shows_both_routines_with_reasons():
 
 def test_an_unknown_prescription_is_sent_to_a_clinician():
     at = fresh_app()
-    at.text_input[0].set_value("spironolactone")
+    at.text_input[0].set_value("metformin")
     at.button[0].click().run()
     assert len(at.error) == 1
 

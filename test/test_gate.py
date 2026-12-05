@@ -23,9 +23,9 @@ def test_topical_retinoids_are_flagged(status):
 
 @pytest.mark.parametrize("status", ["pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say", "breastfeeding"])
 def test_tacrolimus_and_triamcinolone_are_flagged(status):
-    for drug in ("tacrolimus", "triamcinolone acetonide"):
+    for drug in ("tacrolimus", "triamcinolone acetonide", "spironolactone"):
         assert gate(status, drug)["action"] == "FLAG"
-    assert gate("not_pregnant", "tacrolimus", "triamcinolone acetonide")["action"] == "PROCEED"
+    assert gate("not_pregnant", "tacrolimus", "triamcinolone acetonide", "spironolactone")["action"] == "PROCEED"
 
 
 def test_refer_beats_flag():

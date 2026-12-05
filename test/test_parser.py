@@ -31,8 +31,8 @@ def test_missing_or_invalid_pregnancy_status_is_reported_missing():
 
 
 def test_unknown_prescription_is_kept_so_the_gate_refers_it():
-    r = parse_profile("x", ask=fake(pregnancy_status="not_pregnant", prescriptions=["spironolactone"]))
-    assert r["profile"]["prescriptions"] == ["spironolactone"]
+    r = parse_profile("x", ask=fake(pregnancy_status="not_pregnant", prescriptions=["metformin"]))
+    assert r["profile"]["prescriptions"] == ["metformin"]
 
 
 def test_values_outside_our_lists_are_ignored_and_reported():
