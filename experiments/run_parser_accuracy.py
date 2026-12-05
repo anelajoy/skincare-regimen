@@ -40,6 +40,7 @@ def normalize(field, value):
 def main():
     argp = argparse.ArgumentParser()
     argp.add_argument("--cases", default="test/parser_cases.json")
+    argp.add_argument("--tag", default="", help="added to the results file name, to keep an earlier run")
     args = argp.parse_args()
     cases_file = ROOT / args.cases
     cases = json.loads(cases_file.read_text())
@@ -59,7 +60,8 @@ def main():
                 row[field + "_expected"] = normalize(field, case[field])
         rows.append(row)
     table = pd.DataFrame(rows)
-    out = ROOT / "results" / (f"parser_accuracy_{suffix}.csv" if suffix else "parser_accuracy.csv")
+    name = "_".join(part for part in ("parser_accuracy", suffix, args.tag) if part)
+    out = ROOT / "results" / f"{name}.csv"
     table.to_csv(out, index=False)
     print(f"{len(table)} cases from {args.cases}")
     for field in FIELDS:
