@@ -59,31 +59,58 @@ where the audit finds no banned name. They are cautious, not unsafe.
 
 ## 3. Input parsing
 
-**Method.** 50 labeled free-text descriptions. Each has an expected pregnancy answer, prescriptions, concerns,
-avoided categories and avoided ingredients. The model only extracts JSON, and code checks every field.
-Scored by exact match per field after the checks.
+**Method.** Two sets of labeled free-text descriptions. Each case has an expected pregnancy answer,
+prescriptions, concerns, avoided categories and avoided ingredients, and the expected answer contains only what
+the text states (an unstated pregnancy status is `null`). The model only extracts JSON, and code checks every
+field. Scored by exact match per field after the checks.
 
-| Field | First run | After fixes |
-|---|---|---|
-| Pregnancy status | 100% | 100% |
-| Prescriptions | 90% | 100% |
-| Concerns | 100% | 100% |
-| Avoided categories | 100% | 100% |
-| Avoided ingredients | 100% | 100% |
-| All fields correct | 90% | 100% |
+- **Development set, 50 cases** (`test/parser_cases.json`). The matcher was fixed against this set, so its
+  "after fixes" column is not a fair estimate. **[CHECK]** These 50 were written with Claude's help, but the
+  spec says "hand-written", so say how they were made.
+- **Held-out set, 18 cases** (`test/parser_cases_holdout.json`). The texts were written by the project author
+  after the matcher fixes. The expected labels were drafted with Claude's help and reviewed before the model was
+  scored. No label was changed after seeing results. This is the cleaner number.
 
-The five first-run prescription misses were: "BPO wash" (not read as benzoyl peroxide), "Accutane
-(isotretinoin)" (parenthesis not handled), and three cases where the scorer counted "minoxidil foam" and
-"hydrocortisone cream" as different from the bare drug names or where my label was wrong (Triderm). I fixed
-the matcher for the first two and the scorer and one label for the rest.
+| Field | Development, first run (50) | Development, after fixes (50) | Held-out (18) | Held-out, after prompt rule (18) |
+|---|---|---|---|---|
+| Pregnancy status | 100% | 100% | 100% | 100% |
+| Prescriptions | 90% | 100% | 94.4% (17/18) | 94.4% (17/18) |
+| Concerns | 100% | 100% | 100% | 100% |
+| Avoided categories | 100% | 100% | 100% | 100% |
+| Avoided ingredients | 100% | 100% | 94.4% (17/18) | 100% |
+| **All fields correct** | **90% (45/50)** | 100% | **88.9% (16/18)** | 94.4% (17/18) |
 
-**[CHECK] Report the 90% first-run figure as the headline.** The 100% is on the same 50 cases after fixing
-what they exposed, so it overstates accuracy on new inputs. Also, these 50 cases were written with Claude's
-help, not purely by you, and the spec says "hand-written". Either write about 20 more yourself and report the
-accuracy on those as the cleaner number, or describe how the cases were made.
+The last column is the same 18 cases scored again after a parser-instruction change that was designed from one
+of the held-out misses (see miss 2). It shows the change works on its case and breaks nothing: the development
+set stayed at 100% (50/50) with the new instruction. It is not an independent accuracy figure, so report the
+third column, 88.9%, as the clean held-out number. Each set was scored once per version, and model answers can
+vary between runs.
 
-No wrong pregnancy status or wrongly matched drug occurred. A drug that cannot be matched is kept as typed and
-the gate sends it to a clinician.
+95% intervals (Wilson) for the all-fields figure: first run on the development set 79% to 96%; held-out
+67% to 97%. The held-out set is small, so say "about 89%" and do not read the difference from 90% as meaningful. For the
+after-rule column, 17 of 18 has an interval of about 74% to 99%.
+
+**Development set, first-run misses.** Five prescription misses: "BPO wash" (not read as benzoyl peroxide),
+"Accutane (isotretinoin)" (parenthesis not handled), and three cases where the scorer counted "minoxidil foam"
+and "hydrocortisone cream" as different from the bare drug names or where the label was wrong (Triderm). The
+matcher was fixed for the first two, and the scorer and one label for the rest.
+
+**Held-out misses (first scoring).**
+1. "i'm on differin adapalene": a brand and a generic name typed together was kept as typed and not read as
+   adapalene. The matcher was fixed afterwards to read a multi-word name when every word is a known drug and all
+   agree (merged in pull request 4). The fix was designed from this case, so do not count it as an independent
+   improvement. The "after prompt rule" scoring was run before this fix was in the code, so this case is still a
+   miss in that column. The combined state (both changes) has not been scored.
+2. "...not sure if I'm allergic to zinc oxide": the model returned no avoided ingredient, where the label expects
+   `zinc oxide`. A strict reading of "use only what is stated" supports the model, but it is the unsafe
+   direction, because a possible allergen is not avoided. The decision was made that "not sure if allergic to X"
+   counts as avoid X, since avoiding more is the safe direction. The parser instructions now say so, and
+   re-scoring gives `zinc oxide` for this case.
+
+**What went well on both sets.** The model never guessed a pregnancy status: every text that did not state one
+came back `null`, and the app asks. No wrong pregnancy status and no wrongly matched drug occurred. A drug that
+cannot be matched is kept as typed and the gate sends it to a clinician. Texts with no usable facts ("i like
+face reality") gave empty profiles. The parser has no brand-preference field, so such preferences are dropped.
 
 ## 4. Allergen inference (RQ1)
 
@@ -178,6 +205,7 @@ US +1) are draft values. Say they are untuned, and that the concern-to-ingredien
 
 - The safety audit shares knowledge files with the engine, so it cannot find a wrong entry in them.
 - The ingredient recognition uses a stand-in vocabulary until the canonical list is added.
+- The parser was scored on 18 held-out cases, which is a small sample, and its labels were drafted with Claude's help.
 - Inference results are synthetic only, and the scorer depends on the known-allergen prior.
 - Spironolactone's row rests on a 2017 retrospective study, not a drug label. Several older labels were used
   for other rows (2000 to 2011), and some alias entries are marked verify.
