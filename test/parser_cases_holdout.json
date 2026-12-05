@@ -1,0 +1,174 @@
+[
+ {
+  "text": "I have sensitive skin and eczema and not sure if I'm allergic to zinc oxide",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [
+   "sensitive"
+  ],
+  "avoid_categories": [],
+  "avoid_ingredients": [
+   "zinc oxide"
+  ]
+ },
+ {
+  "text": "I have sensitive skin and want a better moisturizer",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [
+   "sensitive"
+  ],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i might start accutane how can i make my skin clearer in the meantime",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "my skin is really dry because of tretinoin",
+  "pregnancy_status": null,
+  "prescriptions": [
+   "tretinoin"
+  ],
+  "concerns": [
+   "dry"
+  ],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "niacinimide and hyaluronic acid",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "I'm on tretinoin & spironolactone pill for my acne",
+  "pregnancy_status": null,
+  "prescriptions": [
+   "spironolactone",
+   "tretinoin"
+  ],
+  "concerns": [
+   "acne"
+  ],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i'm on differin adapalene",
+  "pregnancy_status": null,
+  "prescriptions": [
+   "adapalene"
+  ],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i like to use innisfree sunscreen but i need a moisturizer that is good with it",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i like face reality",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i'm on accutane",
+  "pregnancy_status": null,
+  "prescriptions": [
+   "isotretinoin"
+  ],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i have eczema and use tacrolimus",
+  "pregnancy_status": null,
+  "prescriptions": [
+   "tacrolimus"
+  ],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "clindamycin and tretinoin",
+  "pregnancy_status": null,
+  "prescriptions": [
+   "clindamycin",
+   "tretinoin"
+  ],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "triamcinolone acetonide and want something to help dark spots",
+  "pregnancy_status": null,
+  "prescriptions": [
+   "triamcinolone acetonide"
+  ],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i get bumps on my face",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i have really super dry skin",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [
+   "dry"
+  ],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i am allergic to everything",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "i don't believe in this stuff",
+  "pregnancy_status": null,
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ },
+ {
+  "text": "hi i am not -pregnant",
+  "pregnancy_status": "not_pregnant",
+  "prescriptions": [],
+  "concerns": [],
+  "avoid_categories": [],
+  "avoid_ingredients": []
+ }
+]
