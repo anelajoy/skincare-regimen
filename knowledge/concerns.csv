@@ -2,28 +2,28 @@ concern,ingredient,confidence,note
 dry,glycerin,confident,humectant
 dry,sodium hyaluronate,confident,humectant
 dry,hyaluronic acid,confident,humectant
-dry,ceramide np,confident,barrier lipid
-dry,ceramide ap,confident,barrier lipid
-dry,ceramide eop,confident,barrier lipid
+dry,ceramide np,confident,"barrier lipid; Schild 2024 (Int J Cosmet Sci review, funded by Evonik, which makes ceramides) supports the barrier role; benefit of a ceramide in a product depends on how it is formulated and the human evidence is thin, so ingredient presence alone is not proof"
+dry,ceramide ap,confident,"barrier lipid; Schild 2024 (Int J Cosmet Sci review, funded by Evonik, which makes ceramides) supports the barrier role; benefit of a ceramide in a product depends on how it is formulated and the human evidence is thin, so ingredient presence alone is not proof"
+dry,ceramide eop,confident,"barrier lipid; Schild 2024 (Int J Cosmet Sci review, funded by Evonik, which makes ceramides) supports the barrier role; benefit of a ceramide in a product depends on how it is formulated and the human evidence is thin, so ingredient presence alone is not proof"
 dry,cholesterol,verify,barrier lipid
 dry,squalane,confident,emollient
 dry,petrolatum,confident,occlusive
 dry,butyrospermum parkii butter,confident,shea butter emollient
-dry,panthenol,confident,humectant and soothing
+dry,panthenol,confident,"humectant and soothing; the only source checked (Healthline 2018 page) states moisturizing without citing a skin study, so this confidence is not yet backed by a source; CIR 2017 safety assessment and a trial of dexpanthenol on dry skin still to read"
 dry,urea,verify,humectant in low amounts but exfoliating in high amounts
-oily,niacinamide,verify,commonly used for oil and breakouts
-acne,niacinamide,verify,commonly used for oil and breakouts
-oily,zinc pca,verify,commonly used for oil
-acne,zinc pca,verify,commonly used for oil
+oily,niacinamide,verify,"no primary source read yet: Healthline says it may help regulate oil but more research is needed, and points to Endly 2017 (oily skin treatment review), which still needs to be read; the 2025 Scientific Reports paper tests hydration, not oil"
+acne,niacinamide,verify,"no primary source read yet: Healthline says it may help acne but more research is needed, and points to Walocko 2017 (nicotinamide in acne treatment); RxList also cites a 2013 trial of 4% niacinamide against 1% clindamycin; read these before relying on it"
+oily,zinc pca,verify,"no source yet for oil control: the EWG Skin Deep and SpecialChem INCI pages checked do not mention oil or sebum; need a technical data sheet or a sebum study"
+acne,zinc pca,verify,"only a SpecialChem INCI page claim that it fights acne-causing germs, with no study cited; supplier-style claim, not independent evidence; need a clinical or in-vitro source"
 oily,glycerin,verify,light humectant that does not add oil
 acne,glycerin,verify,light humectant that does not add oil
 oily,sodium hyaluronate,verify,light humectant that does not add oil
 acne,sodium hyaluronate,verify,light humectant that does not add oil
-sensitive,panthenol,verify,soothing
+sensitive,panthenol,verify,"Healthline 2018 page calls it soothing and anti-irritant with no study cited; its safety statement rests on the CIR 2017 review (no significant irritation except in allergy), which still needs to be read; need a trial on irritated or sensitive skin"
 sensitive,allantoin,verify,soothing
-sensitive,bisabolol,verify,soothing
+sensitive,bisabolol,verify,"no direct source for sensitive skin: Eddin 2022 (Nutrients narrative review) mostly cites cell and animal work plus small eczema, ulcer and melasma studies, and states soothing without a study; contact allergy with chamomile and related plants not covered; need a trial on sensitive or irritated skin"
 sensitive,centella asiatica extract,verify,soothing
-sensitive,ceramide np,verify,supports the skin barrier
-sensitive,ceramide ap,verify,supports the skin barrier
-sensitive,ceramide eop,verify,supports the skin barrier
+sensitive,ceramide np,verify,"supports the skin barrier; Schild 2024 (Evonik-funded review) supports the barrier role but does not discuss sensitive skin, irritation or allergy; need a trial on sensitive skin"
+sensitive,ceramide ap,verify,"supports the skin barrier; Schild 2024 (Evonik-funded review) supports the barrier role but does not discuss sensitive skin, irritation or allergy; need a trial on sensitive skin"
+sensitive,ceramide eop,verify,"supports the skin barrier; Schild 2024 (Evonik-funded review) supports the barrier role but does not discuss sensitive skin, irritation or allergy; need a trial on sensitive skin"
 sensitive,glycerin,verify,gentle humectant
