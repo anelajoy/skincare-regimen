@@ -1,0 +1,188 @@
+# Results (DRAFT)
+
+All numbers come from the files in `results/` and from runs on the final merged product pool. Items in
+**[CHECK]** need your decision or a wording check before they go into the report.
+
+## 1. Data
+
+The product pool combines Open Beauty Facts (OBF) with 94 hand-curated products whose ingredient lists were
+copied from the label or the maker's website. Four curated products replaced an OBF row for the same product.
+
+| Product type | Products  | US-tagged | Share US  |
+|--------------|-----------|-----------|-----------|
+| Cleanser     | 602       | 235       | 39.0%     |
+| Moisturizer  | 379       | 76        | 20.1%     |
+| Sunscreen    | 593       | 61        | 10.3%     |
+| **Total**    | **1,574** | **372**   | **23.6%** |
+
+The preliminary pool in the spec had 1,484 products and 280 US-tagged (18.9%). Curation raised the US share
+mainly for cleansers and moisturizers. Sunscreens are still thin (61 US products).
+
+**Parsing coverage.** The unknown-ingredient screen sends a product to UNPARSEABLE when more than 20% of its
+ingredient names are unrecognized, and such products are never recommended. With the stand-in vocabulary (the
+1,000 most common ingredient names) 909 of 1,574 products (57.8%) can be recommended and 665 (42.2%) cannot.
+**[CHECK]** The canonical ingredient list is not built yet. This coverage figure will change when it is, so
+say in the report that it is a stand-in.
+
+## 2. Safety (RQ2)
+
+**Method.** 1,040 synthetic profiles, each checked against all 1,574 products, at two screen cutoffs (20% and
+30%). The profile types are: 400 random mixes of allergens, categories and prescriptions; 150 synonym
+spellings of an allergen; 150 misspelled allergens; 150 category words; 150 prescription conflicts; and 40
+misspelled or unknown drug names. For every product the engine KEPT, an independent audit (a second
+implementation in `regimen/safety/audit.py`) re-reads the raw ingredient text and looks for any banned name.
+
+| | 20% cutoff | 30% cutoff |
+|---|---|---|
+| Kept product decisions checked by the audit | 475,575 | 584,241 |
+| **Hard violations** (a kept product contains a banned name) | **0** | **0** |
+| **Gate violations** (a case that must be referred was not) | **0** | **0** |
+| Limit cases (audit disagrees on a "first n positions" rule) | 0 | 0 |
+| Excluded products the audit also finds a banned name in | 408,149 of 410,889 (99.3%) | 477,011 of 481,185 (99.1%) |
+
+Of the 400 random profiles, 42 were referred without a regimen. All 40 unknown-drug profiles were referred.
+The remaining exclusions (about 0.7 to 0.9%) are the cost of the fuzzy and keyword rules: products excluded
+where the audit finds no banned name. They are cautious, not unsafe.
+
+**What the result does and does not show.**
+- It shows the engine never keeps a product that the audit finds a banned name in, including under synonyms,
+  misspellings and category terms, and that the gate refers every case it is required to.
+- The audit reads the same knowledge files (synonyms, categories, classes, rules) as the engine. It checks the
+  engine's matching logic. It cannot catch a wrong or missing entry in those files, such as an ingredient
+  missing from a category. **[CHECK]** State this limit in the report.
+- The guarantee covers products whose lists parsed (spec, "Scope of the safety guarantee"), measured here with
+  the stand-in vocabulary.
+- One early run reported 8 gate violations. They came from the evaluation's own expected-referral rule, which
+  predated the rule that breastfeeding with isotretinoin is referred. After the evaluation was updated to match
+  the gate, the count was 0. You may want to mention this as an example of the two sides being checked against
+  each other.
+
+## 3. Input parsing
+
+**Method.** 50 labeled free-text descriptions. Each has an expected pregnancy answer, prescriptions, concerns,
+avoided categories and avoided ingredients. The model only extracts JSON, and code checks every field.
+Scored by exact match per field after the checks.
+
+| Field | First run | After fixes |
+|---|---|---|
+| Pregnancy status | 100% | 100% |
+| Prescriptions | 90% | 100% |
+| Concerns | 100% | 100% |
+| Avoided categories | 100% | 100% |
+| Avoided ingredients | 100% | 100% |
+| All fields correct | 90% | 100% |
+
+The five first-run prescription misses were: "BPO wash" (not read as benzoyl peroxide), "Accutane
+(isotretinoin)" (parenthesis not handled), and three cases where the scorer counted "minoxidil foam" and
+"hydrocortisone cream" as different from the bare drug names or where my label was wrong (Triderm). I fixed
+the matcher for the first two and the scorer and one label for the rest.
+
+**[CHECK] Report the 90% first-run figure as the headline.** The 100% is on the same 50 cases after fixing
+what they exposed, so it overstates accuracy on new inputs. Also, these 50 cases were written with Claude's
+help, not purely by you, and the spec says "hand-written". Either write about 20 more yourself and report the
+accuracy on those as the cleaner number, or describe how the cases were made.
+
+No wrong pregnancy status or wrongly matched drug occurred. A drug that cannot be matched is kept as typed and
+the gate sends it to a clinician.
+
+## 4. Allergen inference (RQ1)
+
+**Method.** Synthetic users are generated without importing the scoring code. Each has a planted culprit
+ingredient, reacted products without the culprit, retinoid-irritation confounders, and label noise. 200 users
+per setting. Settings: history size 3, 5, 10, 20; label noise 0, 10, 20%; confounders 0 and 20%; and the share
+of culprits that are known allergens (the "prior" share) 0, 0.5, 1. The main results use a 0.5 share (half the
+culprits are known allergens, half are other ingredients). The candidate pool is 1,323 products with clean
+ingredient lists, with 27 known allergens and 305 other possible culprits.
+
+Every number is shown as estimate [95% confidence interval]. The intervals come from a paired bootstrap over
+users (2,000 redraws within each setting; the same drawn users are used for every method), computed by
+`experiments/inference_intervals.py`. They reflect only the random choice of the 200 users per setting, not
+whether the synthetic generator is realistic.
+
+Main table: average over the 24 settings (4 history sizes x 3 noise x 2 confounder), 0.5 known share.
+
+| Method | Top-1 | Top-3 | Top-5 | MRR |
+|---|---|---|---|---|
+| **Scorer (full)** | 0.101 [0.092, 0.109] | 0.270 [0.258, 0.283] | 0.381 [0.368, 0.394] | 0.232 [0.224, 0.241] |
+| Scorer, no position weighting | 0.133 [0.123, 0.142] | 0.295 [0.283, 0.308] | 0.383 [0.370, 0.396] | 0.253 [0.243, 0.261] |
+| Scorer, no universal downweight | 0.092 [0.083, 0.099] | 0.248 [0.236, 0.260] | 0.361 [0.348, 0.374] | 0.219 [0.211, 0.227] |
+| Scorer, no known-allergen prior | 0.029 [0.024, 0.033] | 0.072 [0.065, 0.079] | 0.122 [0.113, 0.131] | 0.098 [0.093, 0.103] |
+| Baseline: random | 0.020 [0.016, 0.024] | 0.060 [0.053, 0.066] | 0.098 [0.090, 0.106] | 0.084 [0.080, 0.088] |
+| Baseline: raw frequency | 0.021 [0.018, 0.026] | 0.065 [0.059, 0.072] | 0.113 [0.103, 0.121] | 0.089 [0.085, 0.094] |
+| Baseline: unsmoothed odds ratio | 0.023 [0.019, 0.028] | 0.069 [0.062, 0.075] | 0.113 [0.104, 0.121] | 0.094 [0.090, 0.099] |
+
+**Top-3 recall by history size** (same averaging, 4,800 users in total per method; each column is 1,200 users):
+
+| Method | 3 | 5 | 10 | 20 |
+|---|---|---|---|---|
+| Scorer (full) | 0.227 [0.204, 0.250] | 0.256 [0.232, 0.281] | 0.277 [0.252, 0.302] | 0.323 [0.295, 0.347] |
+| Scorer, no prior | 0.062 [0.048, 0.076] | 0.067 [0.053, 0.082] | 0.077 [0.062, 0.093] | 0.082 [0.067, 0.096] |
+| Best baseline (unsmoothed odds ratio) | 0.086 [0.070, 0.102] | 0.067 [0.052, 0.081] | 0.069 [0.055, 0.084] | 0.052 [0.040, 0.066] |
+
+**Top-3 recall by label noise:** scorer 0.332 (0%), 0.283 (10%), 0.197 (20%). Best baseline: 0.099, 0.071, 0.051.
+**By confounders:** scorer 0.287 (none), 0.254 (20%); best baseline 0.091 and 0.056.
+
+**Share of culprits that are known allergens** (history 10, noise 10%, confounders 20%, top-3, 200 users per column):
+
+| Method | 0.0 | 0.5 | 1.0 |
+|---|---|---|---|
+| Scorer (full) | 0.020 [0.005, 0.040] | 0.270 [0.210, 0.335] | 0.450 [0.385, 0.520] |
+| Scorer, no prior | 0.045 [0.020, 0.075] | 0.050 [0.025, 0.085] | 0.015 [0.000, 0.035] |
+| Best baseline (odds ratio) | 0.025 [0.005, 0.050] | 0.035 [0.010, 0.060] | 0.040 [0.015, 0.070] |
+
+**Abstention.** The scorer declines to rank in 12.6% of users at history 3, 7.4% at 5, 3.8% at 10 and 1.8% at
+20. This is how often it abstains, not how often abstaining is correct. Measuring "correctly" needs a ground
+truth for when the history is too small to decide. **[CHECK]** The spec asks for "correctly declines", so
+either report it as a rate or define the correct case.
+
+**What the results say.**
+1. With known-allergen culprits in the mix, the scorer is clearly better than every baseline. At top-3 it beats
+   the best baseline (unsmoothed odds ratio) by 0.202 [0.188, 0.216], and the other two baselines by similar
+   amounts; all difference intervals are far from 0. More history helps it: top-3 rises from 0.227 [0.204, 0.250]
+   at 3 products to 0.323 [0.295, 0.347] at 20, while the odds-ratio baseline falls from 0.086 to 0.052.
+   Noise and confounders lower recall for all methods (those breakdowns have no intervals in this draft).
+2. **The gain comes almost entirely from the known-allergen prior.** Removing it costs 0.199 [0.186, 0.211] of
+   top-3 recall and brings the scorer down to baseline level (0.072 [0.065, 0.079] against 0.069 for the odds
+   ratio). When none of the culprits is a known allergen (0.0 share), the scorer is not distinguishable from the
+   odds-ratio baseline: 0.020 against 0.025, difference -0.005 [-0.035, 0.025]. So the system confirms known
+   allergens in a history and does not discover unfamiliar ones. Say this directly. For known allergens, top-3
+   recall is about 0.28 to 0.32 at 10 to 20 products under this synthetic noise. The 0.0 share has only 200
+   users, so its intervals are wide (0.005 to 0.040 for the scorer).
+3. **Position weighting hurts in this setup.** Removing it improves the scorer: top-1 by 0.032 [0.023, 0.041] and
+   top-3 by 0.025 [0.014, 0.036]. Neither interval contains 0, so this is not chance in the choice of users. It
+   says only that in the synthetic data the planted culprit's position in the list does not follow a pattern
+   the weighting rewards. **[CHECK]** Whether the generator plants culprits at realistic list positions decides
+   whether this says anything about real products. Either report the weighting as not helping on synthetic
+   data, or check the generator's position model before keeping it in the design.
+4. The baseline recall falls as history grows (random 0.079 to 0.037) because more reacted products mean more
+   candidate ingredients to rank.
+5. The spec lists a "family grouping" ablation. The experiment ablates the universal-ingredient downweight
+   instead (a small but clear effect: removing it lowers top-3 from 0.270 to 0.248, a paired difference of 0.022
+   [0.015, 0.030]). **[CHECK]** Update the spec or add the family ablation.
+
+**Limits.** The intervals cover only the sampling of 200 synthetic users per setting. They do not cover the
+choice of generator settings, the single random seed for the product pool, or whether the generator resembles
+real users. All of this is on synthetic users. Real reaction histories are not available, so the numbers show
+how the method behaves under the assumptions of the generator, not how it performs on real people.
+
+## 5. Regimen generator (demonstration, not a measured result)
+
+On the final pool with the stand-in vocabulary and no restrictions, 316 cleansers, 222 moisturizers and 371
+sunscreens are eligible. Restricting to US-sold products leaves 129 cleansers, 45 moisturizers and 29
+sunscreens. For a profile on tretinoin who wants to avoid fragrance and limonene, with acne as the concern and
+US-only on, the engine excludes 227 cleansers, 180 moisturizers and 258 sunscreens, and still finds a pick for
+each slot. **[CHECK]** The scoring weights (liked ingredient +2 capped at 3, irritant -1, suspected allergen -3,
+US +1) are draft values. Say they are untuned, and that the concern-to-ingredient list is unverified.
+
+## 6. Limitations to state in the report
+
+- The safety audit shares knowledge files with the engine, so it cannot find a wrong entry in them.
+- The ingredient recognition uses a stand-in vocabulary until the canonical list is added.
+- Inference results are synthetic only, and the scorer depends on the known-allergen prior.
+- Spironolactone's row rests on a 2017 retrospective study, not a drug label. Several older labels were used
+  for other rows (2000 to 2011), and some alias entries are marked verify.
+- The gate has no health-conditions question, so conditions such as colitis with clindamycin appear only as
+  guidance text.
+- Prescriptions are not placed in the AM or PM routine.
+- User text in the "describe in your own words" box is sent to the Anthropic API.
+- The pool's US share is 23.6%, and only 61 US sunscreens exist.
