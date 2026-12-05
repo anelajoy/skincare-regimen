@@ -8,7 +8,8 @@ For every setting (history size, label noise, irritation confounders, share of k
 culprits) it makes the same synthetic users for every method, so methods are compared fairly.
 Metrics: top-k recall (is the true culprit in the first k suspects?) and MRR (mean reciprocal
 rank: the average of 1/rank of the culprit; 1.0 = always first). Results go to
-results/inference_results.csv.
+results/inference_results.csv. The rank each method gave each user goes to
+results/inference_user_ranks.csv, which experiments/inference_intervals.py uses for confidence intervals.
 """
 import argparse
 import random
@@ -19,12 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import pandas as pd  # noqa: E402
+import pandas as pd
 
-from regimen.data.ingredient_lists import load_pool  # noqa: E402
-from regimen.inference.baselines import frequency_rank, odds_ratio_rank, random_rank  # noqa: E402
-from regimen.inference.scorer import known_allergens, rank_suspects  # noqa: E402
-from regimen.inference.synthetic import UserGenerator  # noqa: E402
+from regimen.data.ingredient_lists import load_pool
+from regimen.inference.baselines import frequency_rank, odds_ratio_rank, random_rank
+from regimen.inference.scorer import known_allergens, rank_suspects
+from regimen.inference.synthetic import UserGenerator
 
 HISTORY_SIZES = [3, 5, 10, 20]
 NOISES = [0.0, 0.1, 0.2]
@@ -59,7 +60,7 @@ def build_methods(pool):
 
 def evaluate(generator, methods, n_history, noise, confounder, p_known, n_users):
     users = [generator.make_user(n_history, noise, confounder, p_known=p_known) for _ in range(n_users)]
-    rows = []
+    rows, user_rows = [], []
     for method_name, method in methods.items():
         ranks, abstained = [], 0
         for i, user in enumerate(users):
@@ -73,7 +74,9 @@ def evaluate(generator, methods, n_history, noise, confounder, p_known, n_users)
                      "top5": sum(r is not None and r <= 5 for r in ranks) / n_users,
                      "mrr": sum(1 / r for r in ranks if r) / n_users,
                      "abstain_rate": abstained / n_users})
-    return rows
+        user_rows += [{"method": method_name, "n_history": n_history, "noise": noise, "confounder": confounder,
+                       "p_known": p_known, "user": i, "rank": r} for i, r in enumerate(ranks)]
+    return rows, user_rows
 
 
 def main():
@@ -88,20 +91,25 @@ def main():
           f"{len(generator.other_culprits)} other ingredients\n")
     methods = build_methods(pool)
 
-    rows = []
+    rows, user_rows = [], []
     for n in HISTORY_SIZES:
         for noise in NOISES:
             for confounder in CONFOUNDERS:
-                rows += evaluate(generator, methods, n, noise, confounder, P_KNOWN_MAIN, args.users)
+                new_rows, new_user_rows = evaluate(generator, methods, n, noise, confounder, P_KNOWN_MAIN, args.users)
+                rows += new_rows
+                user_rows += new_user_rows
     for p in P_KNOWN_SENSITIVITY:
         if p != P_KNOWN_MAIN:
-            rows += evaluate(generator, methods, 10, 0.1, 0.2, p, args.users)
+            new_rows, new_user_rows = evaluate(generator, methods, 10, 0.1, 0.2, p, args.users)
+            rows += new_rows
+            user_rows += new_user_rows
     results = pd.DataFrame(rows)
     results.to_csv(ROOT / "results" / "inference_results.csv", index=False)
+    pd.DataFrame(user_rows).to_csv(ROOT / "results" / "inference_user_ranks.csv", index=False)
 
     main_runs = results[results.p_known == P_KNOWN_MAIN]
     order = list(methods)
-    show = lambda table: print(table.reindex(order).round(3).to_string())  # noqa: E731
+    show = lambda table: print(table.reindex(order).round(3).to_string())
 
     print("== By history size (average over noise 0/10/20% and confounders 0/20%) ==")
     for metric in ("top1", "top3", "mrr"):
