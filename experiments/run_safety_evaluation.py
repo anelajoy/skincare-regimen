@@ -9,7 +9,8 @@ For each synthetic user profile the engine decides about every product. The inde
 (regimen/safety/audit.py) then re-checks the raw ingredient text of every KEPT product. We count:
     hard violations   a kept product contains a banned name (target: 0)
     limit cases       the audit disagrees only about a "first n positions" rule (inspect these by hand)
-    gate violations   isotretinoin + pregnancy-like answer (or an unknown drug) must give NO regimen
+    gate violations   isotretinoin + a pregnancy-like or breastfeeding answer (or an unknown drug) must give
+                      NO regimen
     extra caution     products the engine excluded where the audit finds no banned name (the cost of
                       the fuzzy and keyword rules)
 Profile types: random mixes, synonym spellings of an allergen, misspelled allergens, category words,
@@ -32,6 +33,7 @@ import pandas as pd  # noqa: E402
 PRODUCTS = ROOT / "data/processed/products_all.parquet"
 PREGNANCY = ["pregnant", "unsure", "trying_to_conceive", "breastfeeding", "prefer_not_to_say", "not_pregnant"]
 PREGNANT_LIKE = {"pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"}
+REFER_ISOTRETINOIN = PREGNANT_LIKE | {"breastfeeding"}  # the isotretinoin label says nursing mothers should not take it
 SCENARIOS = {"cutoff 20%": 0.20, "cutoff 30%": 0.30}  # the share of unrecognized names allowed
 PROXY_TOP = 1000  # stand-in for the canonical list: the 1000 most common names count as recognized
 COUNTS = {"random": 400, "synonym": 150, "typo": 150, "category": 150, "prescription": 150, "unknown_drug": 40}
@@ -112,7 +114,7 @@ def make_profiles(rng):
         p = {"pregnancy_status": rng.choice(PREGNANCY), "prescriptions": rx,
              "avoid_ingredients": rng.sample(common, rng.randint(0, 3)),
              "avoid_categories": rng.sample(categories, rng.randint(0, 2))}
-        add("random", p, refer=p["pregnancy_status"] in PREGNANT_LIKE and "isotretinoin" in rx)
+        add("random", p, refer=p["pregnancy_status"] in REFER_ISOTRETINOIN and "isotretinoin" in rx)
     for _ in range(COUNTS["synonym"]):  # the user types a different spelling of the same ingredient
         standards = rng.sample(sorted(by_standard), rng.randint(1, 3))
         typed = [rng.choice(by_standard[s] + [s]) for s in standards]
