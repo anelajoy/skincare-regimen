@@ -21,6 +21,17 @@ def test_topical_retinoids_are_flagged(status):
         assert gate(status, drug)["action"] == "FLAG"
 
 
+@pytest.mark.parametrize("status", ["pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"])
+def test_tazarotene_is_referred_for_every_pregnant_like_answer(status):
+    result = gate(status, "tazarotene")
+    assert result["action"] == "REFER" and result["reasons"][0].startswith("HIGH_RISK_REFERRAL: tazarotene")
+
+
+def test_tazarotene_is_flagged_while_breastfeeding_and_fine_otherwise():
+    assert gate("breastfeeding", "tazarotene")["action"] == "FLAG"
+    assert gate("not_pregnant", "tazarotene")["action"] == "PROCEED"
+
+
 @pytest.mark.parametrize("status", ["pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say", "breastfeeding"])
 def test_tacrolimus_and_triamcinolone_are_flagged(status):
     for drug in ("tacrolimus", "triamcinolone acetonide", "spironolactone"):

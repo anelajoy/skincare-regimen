@@ -34,6 +34,7 @@ PRODUCTS = ROOT / "data/processed/products_all.parquet"
 PREGNANCY = ["pregnant", "unsure", "trying_to_conceive", "breastfeeding", "prefer_not_to_say", "not_pregnant"]
 PREGNANT_LIKE = {"pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"}
 REFER_ISOTRETINOIN = PREGNANT_LIKE | {"breastfeeding"}  # the isotretinoin label says nursing mothers should not take it
+REFER_TAZAROTENE = PREGNANT_LIKE  # the Avage label says the cream is contraindicated in pregnancy
 SCENARIOS = {"cutoff 20%": 0.20, "cutoff 30%": 0.30}  # the share of unrecognized names allowed
 PROXY_TOP = 1000  # stand-in for the canonical list: the 1000 most common names count as recognized
 COUNTS = {"random": 400, "synonym": 150, "typo": 150, "category": 150, "prescription": 150, "unknown_drug": 40}
@@ -114,7 +115,8 @@ def make_profiles(rng):
         p = {"pregnancy_status": rng.choice(PREGNANCY), "prescriptions": rx,
              "avoid_ingredients": rng.sample(common, rng.randint(0, 3)),
              "avoid_categories": rng.sample(categories, rng.randint(0, 2))}
-        add("random", p, refer=p["pregnancy_status"] in REFER_ISOTRETINOIN and "isotretinoin" in rx)
+        add("random", p, refer=(p["pregnancy_status"] in REFER_ISOTRETINOIN and "isotretinoin" in rx)
+            or (p["pregnancy_status"] in REFER_TAZAROTENE and "tazarotene" in rx))
     for _ in range(COUNTS["synonym"]):  # the user types a different spelling of the same ingredient
         standards = rng.sample(sorted(by_standard), rng.randint(1, 3))
         typed = [rng.choice(by_standard[s] + [s]) for s in standards]

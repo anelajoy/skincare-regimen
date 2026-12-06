@@ -6,11 +6,11 @@ It reads the user's pregnancy answer and prescription list and returns one of:
     PROCEED  normal regimen generation
 
 The answers follow this table:
-    pregnant, unsure, trying_to_conceive   isotretinoin -> REFER; topical retinoids, tacrolimus,
-                                           triamcinolone, spironolactone -> FLAG
+    pregnant, unsure, trying_to_conceive   isotretinoin, tazarotene -> REFER; other topical retinoids,
+                                           tacrolimus, triamcinolone, spironolactone -> FLAG
     prefer_not_to_say                      same as pregnant, but with a neutral message
-    breastfeeding                          isotretinoin -> REFER; other retinoids, tacrolimus,
-                                           triamcinolone, spironolactone -> FLAG
+    breastfeeding                          isotretinoin -> REFER; other retinoids (tazarotene
+                                           included), tacrolimus, triamcinolone, spironolactone -> FLAG
     not_pregnant                           PROCEED
 "unsure" counts as pregnant. An answer that is missing or not in the table raises an
 error, so the app cannot skip this check by accident. A prescription that is not in the
@@ -23,6 +23,9 @@ from regimen.safety.knowledge import load_members, load_rules
 TREATED_AS_PREGNANT = {"pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"}
 STATUSES = TREATED_AS_PREGNANT | {"breastfeeding", "not_pregnant"}
 RANK = {"PROCEED": 0, "FLAG": 1, "REFER": 2}  # the strongest action wins
+# Referred in pregnancy because their labels say CONTRAINDICATED in pregnancy (isotretinoin is handled
+# on its own below, and also referred while breastfeeding). Tazarotene: Avage cream label, section 4.
+REFER_IF_PREGNANT = {"tazarotene"}
 # Not retinoids. Tacrolimus and triamcinolone labels say to use them in pregnancy only if the benefit justifies
 # the risk; spironolactone is Pregnancy Category C (feminization of male fetuses in animal studies)
 REVIEW_IF_PREGNANT_OR_NURSING = {"tacrolimus", "triamcinolone acetonide", "spironolactone"}
@@ -62,6 +65,8 @@ def check_gate(profile: dict) -> dict:
             raise_to("REFER", f"HIGH_RISK_REFERRAL: isotretinoin with pregnancy answer '{status}'")
         elif status == "breastfeeding" and drug == "isotretinoin":  # its label: nursing mothers should not take it
             raise_to("REFER", "HIGH_RISK_REFERRAL: isotretinoin while breastfeeding")
+        elif status in TREATED_AS_PREGNANT and drug in REFER_IF_PREGNANT:
+            raise_to("REFER", f"HIGH_RISK_REFERRAL: {drug} is contraindicated in pregnancy, pregnancy answer '{status}'")
         elif status in TREATED_AS_PREGNANT and prescribed_retinoids(drug):
             raise_to("FLAG", f"CLINICIAN_REVIEW: {drug} with pregnancy answer '{status}'")
         elif status == "breastfeeding" and prescribed_retinoids(drug):
