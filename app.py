@@ -64,20 +64,20 @@ def split_commas(text: str) -> list:
     return [part.strip() for part in text.split(",") if part.strip()]
 
 
-def profile_form():
-    """Shows the questions; returns (profile, us_only) when the button is pressed, else None."""
-    with st.form("profile"):
-        pregnancy = st.selectbox("Are you pregnant or breastfeeding?", list(PREGNANCY_CHOICES))
-        prescriptions = st.multiselect("Prescriptions or treatments you use", sorted(load_rules()))
-        other = st.text_input("Another prescription (not in the list), separated by commas")
-        concerns = st.multiselect("Skin concerns", sorted(load_concerns()))
-        categories = st.multiselect("Ingredient groups to avoid", sorted(load_members("allergen_categories.csv", "category")))
-        ingredients = st.text_input("Specific ingredients to avoid, separated by commas")
-        us_only = st.checkbox("Only products sold in the US")
-        submitted = st.form_submit_button("Build my regimen")
-    if not submitted:
-        return None
-    profile = {"pregnancy_status": PREGNANCY_CHOICES[pregnancy],
+def profile_fields():
+    """The questions. Each answer lives in session_state under its key, so reading a description can
+    fill them in. Returns (profile, us_only); the pregnancy answer is None until the person gives one."""
+    st.markdown("#### Your details")
+    pregnancy = st.selectbox("Are you pregnant or breastfeeding?", list(PREGNANCY_CHOICES), index=None,
+                             placeholder="Choose one", key="f_pregnancy")
+    prescriptions = st.multiselect("Prescriptions or treatments you use", sorted(load_rules()), key="f_prescriptions")
+    other = st.text_input("Another prescription (not in the list), separated by commas", key="f_other")
+    concerns = st.multiselect("Skin concerns", sorted(load_concerns()), key="f_concerns")
+    categories = st.multiselect("Ingredient groups to avoid", sorted(load_members("allergen_categories.csv", "category")),
+                                key="f_categories")
+    ingredients = st.text_input("Specific ingredients to avoid, separated by commas", key="f_ingredients")
+    us_only = st.checkbox("Only products sold in the US", key="f_us_only")
+    profile = {"pregnancy_status": PREGNANCY_CHOICES.get(pregnancy),
                "prescriptions": prescriptions + split_commas(other),
                "concerns": concerns, "avoid_categories": categories,
                "avoid_ingredients": split_commas(ingredients)}
@@ -165,46 +165,42 @@ def product_questions(profile: dict, names: list):
             offer_to_save(i, name, pasted)
 
 
-def text_mode():
-    """Describe yourself in words. A language model reads the text; code checks what it returned.
-    Returns (profile, us_only) when the button is pressed, else None."""
+def fill_form(profile: dict):
+    """Put what the description said into the form's answers (the person can still change them).
+    A pregnancy status the text did not state is left blank, so the person has to answer it."""
+    rules = set(load_rules())
+    labels = {code: label for label, code in PREGNANCY_CHOICES.items()}
+    st.session_state["f_pregnancy"] = labels.get(profile["pregnancy_status"])
+    st.session_state["f_prescriptions"] = [d for d in profile["prescriptions"] if d in rules]
+    st.session_state["f_other"] = ", ".join(d for d in profile["prescriptions"] if d not in rules)
+    st.session_state["f_concerns"] = profile["concerns"]
+    st.session_state["f_categories"] = profile["avoid_categories"]
+    st.session_state["f_ingredients"] = ", ".join(profile["avoid_ingredients"])
+
+
+def describe_box():
+    """Describe yourself in words. A language model reads the text and code checks what it returned;
+    the answers are then filled into the form below, where the person can correct them."""
+    st.markdown("#### Describe yourself, or fill in the form below")
     text = st.text_area("Describe yourself (pregnancy or breastfeeding, prescriptions, skin concerns, allergies) "
-                         "or ask about a product, for example: is Dr Althea 365 cream good for dry skin?")
+                        "or ask about a product, for example: is Dr Althea 365 cream good for dry skin?")
     st.caption("Your text is sent to the Anthropic API to be read. Do not include your name or other identifying details.")
     if st.button("Read my description") and text.strip():
         with st.spinner("Reading..."):
             st.session_state["parsed"] = parse_profile(text)
+        if st.session_state["parsed"]["profile"] is not None:
+            fill_form(st.session_state["parsed"]["profile"])
     parsed = st.session_state.get("parsed")
     if parsed is None:
-        return None
+        return
     if parsed["profile"] is None:
-        st.error(parsed["error"] + " You can use the form instead.")
-        return None
-
-    profile = parsed["profile"]
-    st.markdown("**What we understood** (check this before continuing)")
-    st.json({**{k: v for k, v in profile.items() if k != "pregnancy_status"}, "products asked about": parsed.get("products", [])})
+        st.error(parsed["error"] + " You can fill in the form below instead.")
+        return
+    st.info("We filled in the form below from your description. Check it and change anything that is wrong.")
     for note in parsed["corrections"]:
         st.info(note)
     for key, names in parsed["ignored"].items():
         st.warning(f"Not recognized in {key}, so ignored: " + ", ".join(names))
-
-    labels = list(PREGNANCY_CHOICES)
-    codes = list(PREGNANCY_CHOICES.values())
-    start = codes.index(profile["pregnancy_status"]) if profile["pregnancy_status"] else None
-    choice = st.selectbox("Are you pregnant or breastfeeding? (please confirm)", labels, index=start, key="text_pregnancy")
-    us_only = st.checkbox("Only products sold in the US", key="text_us_only")
-    if parsed.get("products"):
-        if choice is None:
-            st.info("Answer the pregnancy question above, then we will check the products you asked about.")
-        else:
-            product_questions({**profile, "pregnancy_status": PREGNANCY_CHOICES[choice]}, parsed["products"])
-    if st.button("Build my regimen from this"):
-        if choice is None:
-            st.error("Please answer the pregnancy question first.")
-            return None
-        return {**profile, "pregnancy_status": PREGNANCY_CHOICES[choice]}, us_only
-    return None
 
 
 def show_regimen(result: dict):
@@ -266,16 +262,23 @@ def main():
         welcome_page()
         return
 
-    st.markdown("#### Fill in a form")
-    answered = profile_form()
-    st.markdown("#### Or describe in your own words")
-    described = text_mode()  # always drawn, so the section stays on the page after the form is used
-    answered = answered or described
-    if answered is not None:
-        profile, us_only = answered
-        with st.spinner("Checking products..."):
-            st.session_state["result"] = generate_regimen(load_products(), profile, extra_recognized=demo_vocabulary(),
-                                                          us_only=us_only)
+    describe_box()
+    profile, us_only = profile_fields()
+
+    parsed = st.session_state.get("parsed") or {}
+    if parsed.get("products"):
+        if profile["pregnancy_status"] is None:
+            st.info("Answer the pregnancy question above, then we will check the products you asked about.")
+        else:
+            product_questions(profile, parsed["products"])
+
+    if st.button("Build my regimen"):
+        if profile["pregnancy_status"] is None:
+            st.error("Please answer the pregnancy question first.")
+        else:
+            with st.spinner("Checking products..."):
+                st.session_state["result"] = generate_regimen(load_products(), profile,
+                                                              extra_recognized=demo_vocabulary(), us_only=us_only)
     if "result" in st.session_state:
         show_regimen(st.session_state["result"])
 

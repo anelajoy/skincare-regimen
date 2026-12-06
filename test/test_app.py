@@ -27,18 +27,30 @@ def test_the_welcome_page_says_what_the_app_is_for_and_has_a_start_button():
     assert [b.label for b in at.button] == ["Get started"]
 
 
-def test_the_page_loads_with_the_form_and_no_errors():
+def press(at, label):
+    """Click the button with this label and run the app."""
+    return next(b for b in at.button if b.label == label).click().run()
+
+
+def test_the_page_loads_with_the_description_box_and_the_form_together():
     at = fresh_app()
     assert not at.exception
     assert at.title[0].value == "Allergen-Aware Skincare Regimen Builder"
-    assert at.button[0].label == "Build my regimen"
+    assert [b.label for b in at.button] == ["Read my description", "Build my regimen"]
+    assert at.selectbox[0].value is None  # no pregnancy answer is assumed
+
+
+def test_building_without_a_pregnancy_answer_asks_for_it():
+    at = press(fresh_app(), "Build my regimen")
+    assert any("pregnancy question" in e.value for e in at.error)
+    assert not any("**Cleanser:**" in m.value for m in at.markdown)
 
 
 def test_pregnant_isotretinoin_shows_the_referral_and_no_products():
     at = fresh_app()
     at.selectbox[0].set_value("Pregnant")
     at.multiselect[0].set_value(["isotretinoin"])
-    at.button[0].click().run()
+    at = press(at, "Build my regimen")
     assert not at.exception
     assert len(at.error) == 1 and "clinician" in at.error[0].value
     assert not any("Cleanser" in m.value for m in at.markdown)
@@ -46,8 +58,9 @@ def test_pregnant_isotretinoin_shows_the_referral_and_no_products():
 
 def test_a_normal_profile_lists_each_product_once_with_reasons():
     at = fresh_app()
+    at.selectbox[0].set_value("Not pregnant")
     at.multiselect[1].set_value(["dry"])
-    at.button[0].click().run()
+    at = press(at, "Build my regimen")
     assert not at.exception
     assert [s.value for s in at.subheader] == ["Recommended products"]
     for label in ("Cleanser", "Moisturizer", "Sunscreen"):
@@ -57,8 +70,9 @@ def test_a_normal_profile_lists_each_product_once_with_reasons():
 
 def test_an_unknown_prescription_is_sent_to_a_clinician():
     at = fresh_app()
+    at.selectbox[0].set_value("Not pregnant")
     at.text_input[0].set_value("metformin")
-    at.button[0].click().run()
+    at = press(at, "Build my regimen")
     assert len(at.error) == 1
 
 
@@ -68,13 +82,29 @@ def test_describe_box_without_an_api_key_shows_an_error_and_the_form_still_works
     monkeypatch.setattr(parser, "load_env_file", lambda *a, **k: None)
     at = fresh_app()
     at.text_area[0].set_value("I am pregnant and use Retin-A").run()
-    next(b for b in at.button if b.label == "Read my description").click().run()
+    at = press(at, "Read my description")
     assert not at.exception
     assert any("ANTHROPIC_API_KEY" in e.value for e in at.error)
     at.selectbox[0].set_value("Pregnant")
     at.multiselect[0].set_value(["isotretinoin"])
-    next(b for b in at.button if b.label == "Build my regimen").click().run()
+    at = press(at, "Build my regimen")
     assert not at.exception
+
+
+def test_reading_a_description_fills_in_the_form_and_leaves_an_unstated_pregnancy_blank(monkeypatch):
+    from regimen.llm import parser
+    reply = {"profile": {"pregnancy_status": None, "prescriptions": ["tretinoin", "metformin"], "concerns": ["dry"],
+                         "avoid_categories": ["fragrance"], "avoid_ingredients": ["limonene"]},
+             "products": [], "missing": ["pregnancy_status"], "corrections": [], "ignored": {}}
+    monkeypatch.setattr(parser, "parse_profile", lambda text: reply)
+    at = fresh_app()
+    at.text_area[0].set_value("anything").run()
+    at = press(at, "Read my description")
+    assert not at.exception
+    assert at.selectbox[0].value is None
+    assert at.multiselect[0].value == ["tretinoin"] and at.text_input[0].value == "metformin"
+    assert at.multiselect[1].value == ["dry"] and at.multiselect[2].value == ["fragrance"]
+    assert at.text_input[1].value == "limonene"
 
 
 def asked_about(product_text, pregnancy="not_pregnant", **profile_fields):
@@ -87,6 +117,9 @@ def asked_about(product_text, pregnancy="not_pregnant", **profile_fields):
                "avoid_ingredients": [], **profile_fields}
     at.session_state["parsed"] = {"profile": profile, "products": [product_text], "missing": [],
                                   "corrections": [], "ignored": {}}
+    at.session_state["f_pregnancy"] = {"not_pregnant": "Not pregnant", "pregnant": "Pregnant"}[pregnancy]
+    at.session_state["f_concerns"] = profile["concerns"]
+    at.session_state["f_ingredients"] = ", ".join(profile["avoid_ingredients"])
     return at.run()
 
 
