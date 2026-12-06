@@ -30,3 +30,16 @@ def load_pool(path: Path = PRODUCTS) -> dict:
         if names and not any(is_long_name(n) for n in names):
             pool[code] = standard_names(raw, synonyms)
     return pool
+
+
+def curated_names(products: pd.DataFrame) -> list:
+    """Every ingredient name used by the hand-curated products (rows whose "source" is "curated").
+    The app treats these as recognized, so a curated product is not left out just because its
+    names are not among the most common ones. It does not remove any safety check: banned
+    ingredients are still found by name and by keyword. Only the typo check skips these names."""
+    if "source" not in products:
+        return []
+    names = set()
+    for raw in products.loc[products["source"] == "curated", "ingredients_raw"]:
+        names.update(ingredient_names(raw))
+    return sorted(names)

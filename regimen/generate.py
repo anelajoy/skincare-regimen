@@ -14,8 +14,10 @@ highest score. The score is a short sum you can read off the result:
             - 3 * (suspect flags)                  the product contains an ingredient we suspect (soft constraint)
             + 1 if sold in the US                  a ranking preference, not a rule
 
-The weights are drafts to tune. Ties are broken by the product code, so results never change
-between runs. Every pick and every slot with no pick carries a reason string.
+The weights are drafts to tune. Ties go to a hand-curated product first (the column "source"
+equals "curated", when the table has it), then to the lower product code, so results never change
+between runs. Besides the best product, each slot lists the next best safe ones as "alternatives"
+(up to ALTERNATIVES of them). Every pick and every slot with no pick carries a reason string.
 """
 import csv
 
@@ -33,6 +35,7 @@ LIKED_POINTS = 2
 LIKED_CAP = 3
 SUSPECT_PENALTY = 3
 US_BONUS = 1
+ALTERNATIVES = 2  # how many runners-up to list after the best product of a slot
 
 
 def load_concerns() -> dict:
@@ -69,6 +72,10 @@ def score_product(names, liked, irritants, suspects, us_sold) -> dict:
             "suspect_flags": suspects_found, "us_sold": bool(us_sold)}
 
 
+def _label(row) -> str:
+    return f"{row['brand']} {row['product_name']}".strip()
+
+
 def _reason(slot, parts, n_candidates) -> str:
     bits = [f"best of {n_candidates} safe {slot}s, score {parts['score']}"]
     if parts["liked"]:
@@ -101,6 +108,7 @@ def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff:
 
     decisions = engine["decisions"]
     raw = products.set_index("code")["ingredients_raw"]
+    curated = set(products.loc[products["source"] == "curated", "code"]) if "source" in products else set()
     picks = {}
     for slot in SLOTS:
         safe = decisions[(decisions["product_type"] == slot) & (decisions["status"] == "KEEP")]
@@ -115,11 +123,14 @@ def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff:
         for row in safe.to_dict("records"):
             parts = score_product(standard_names(raw[row["code"]], synonyms), liked, irritants,
                                   suspects, row["us_sold"])
-            scored.append((-parts["score"], row["code"], row, parts))
-        scored.sort(key=lambda s: (s[0], s[1]))
-        _, _, best, parts = scored[0]
-        picks[slot] = {"product": f"{best['brand']} {best['product_name']}".strip(), "code": best["code"],
-                       "parts": parts, "reason": _reason(slot, parts, len(scored))}
+            scored.append((-parts["score"], row["code"] not in curated, row["code"], row, parts))
+        scored.sort(key=lambda s: s[:3])  # best score, then curated first, then the lower code
+        _, _, _, best, parts = scored[0]
+        picks[slot] = {"product": _label(best), "code": best["code"], "curated": best["code"] in curated,
+                       "parts": parts, "reason": _reason(slot, parts, len(scored)),
+                       "alternatives": [{"product": _label(row), "code": row["code"], "score": p["score"],
+                                         "curated": row["code"] in curated}
+                                        for _, _, _, row, p in scored[1:1 + ALTERNATIVES]]}
     return {"gate": gate, "picks": picks, "routine": {k: list(v) for k, v in ROUTINE.items()},
             "prescriptions": prescription_notes(profile), "ignored_concerns": ignored,
             "decisions": decisions}

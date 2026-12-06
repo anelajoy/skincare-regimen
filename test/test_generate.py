@@ -100,3 +100,20 @@ def test_prescription_guidance_is_attached():
 def test_flag_still_builds_a_regimen_with_the_notice():
     r = run(full_set(), {"pregnancy_status": "unsure", "prescriptions": ["tacrolimus"]})
     assert r["gate"]["action"] == "FLAG" and r["picks"]["cleanser"]["product"] is not None
+
+
+def test_a_tie_goes_to_a_curated_product_before_the_lower_code():
+    products = full_set() + [product(9, "cleanser", ["aqua", "glycerin"])]
+    for p in products:
+        p["source"] = "obf"
+    products[3]["source"] = "curated"
+    pick = run(products)["picks"]["cleanser"]
+    assert pick["code"] == 9 and pick["curated"]
+
+
+def test_each_slot_lists_runners_up_after_the_best_product():
+    products = full_set() + [product(5, "cleanser", ["aqua"]), product(6, "cleanser", ["aqua"]),
+                             product(7, "cleanser", ["aqua"])]
+    pick = run(products)["picks"]["cleanser"]
+    assert pick["code"] == 1 and [a["code"] for a in pick["alternatives"]] == [5, 6]
+    assert run(full_set())["picks"]["moisturizer"]["alternatives"] == []

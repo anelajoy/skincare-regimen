@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from regimen.data.ingredient_lists import curated_names
 from regimen.generate import generate_regimen, load_concerns
 from regimen.llm.parser import parse_profile
 from regimen.safety.knowledge import load_members, load_rules
@@ -39,8 +40,10 @@ def load_products() -> pd.DataFrame:
 
 @st.cache_data
 def demo_vocabulary() -> list:
-    """The most common ingredient names, treated as 'recognized' by the unknown-ingredient screen."""
-    return list(pd.read_csv(FREQUENCY_FILE)["ingredient"].head(DEMO_VOCABULARY_SIZE))
+    """The most common ingredient names plus every name in the curated products, treated as
+    'recognized' by the unknown-ingredient screen."""
+    common = list(pd.read_csv(FREQUENCY_FILE)["ingredient"].head(DEMO_VOCABULARY_SIZE))
+    return common + curated_names(load_products())
 
 
 def split_commas(text: str) -> list:
@@ -120,7 +123,10 @@ def show_regimen(result: dict):
         for slot in result["routine"][period]:
             pick = result["picks"][slot]
             st.markdown(f"**{SLOT_LABELS[slot]}:** {pick['product'] or 'no safe product found'}")
-            st.caption(pick["reason"])
+            st.caption(pick["reason"] + ("; hand-curated product" if pick.get("curated") else ""))
+            if pick.get("alternatives"):
+                others = [a["product"] + (" (curated)" if a["curated"] else "") for a in pick["alternatives"]]
+                st.caption("Other safe options: " + "; ".join(others))
 
     if result["prescriptions"]:
         with st.expander("Notes for your prescriptions"):
@@ -156,8 +162,8 @@ def main():
         show_regimen(st.session_state["result"])
 
     st.divider()
-    st.caption("Demo note: the screen for unknown ingredients treats the 1,000 most common ingredient names as "
-               "recognized, until the canonical ingredient list is added.")
+    st.caption("Demo note: the screen for unknown ingredients treats the 1,000 most common ingredient names, "
+               "plus every name in the curated products, as recognized, until the canonical ingredient list is added.")
 
 
 main()
