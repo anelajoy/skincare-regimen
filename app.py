@@ -13,6 +13,11 @@ import streamlit as st
 
 from regimen.data.ingredient_lists import curated_names
 from regimen.data.lookup import NEEDS_LIST_MESSAGE, ProductIndex, resolve
+from regimen.data.unknown_prescriptions import (
+    is_valid_email,
+    not_in_rules,
+    save_requests,
+)
 from regimen.data.user_products import (
     PRODUCT_TYPES,
     add_product,
@@ -203,6 +208,22 @@ def describe_box():
         st.warning(f"Not recognized in {key}, so ignored: " + ", ".join(names))
 
 
+def unknown_prescription_notice(names: list):
+    """Shown when a prescription is not in our rules. The gate still sends the person to a clinician;
+    this only explains it kindly and offers an email when we add it."""
+    st.info(f"We do not have {', '.join(names)} in our rules yet, so we cannot check it. We have added it to a "
+            "list to review. Please ask a clinician or pharmacist about it.")
+    email = st.text_input("Want an email when we add it? (optional)", key="notify_email")
+    st.caption("Your email is kept on this computer only to tell you about this prescription. "
+               "It is not used for anything else.")
+    if st.button("Email me when it is added", key="notify_button"):
+        if not is_valid_email(email):
+            st.error("Please enter a valid email address.")
+        else:
+            save_requests(names, email=email)
+            st.success("Thanks. We will email you when it is added.")
+
+
 def show_regimen(result: dict):
     gate = result["gate"]
     if gate["action"] == "REFER":
@@ -276,11 +297,15 @@ def main():
         if profile["pregnancy_status"] is None:
             st.error("Please answer the pregnancy question first.")
         else:
+            st.session_state["unknown"] = not_in_rules(profile["prescriptions"], set(load_rules()))
+            save_requests(st.session_state["unknown"])  # one row per prescription, for the project owner to review
             with st.spinner("Checking products..."):
                 st.session_state["result"] = generate_regimen(load_products(), profile,
                                                               extra_recognized=demo_vocabulary(), us_only=us_only)
     if "result" in st.session_state:
         show_regimen(st.session_state["result"])
+    if st.session_state.get("unknown"):
+        unknown_prescription_notice(st.session_state["unknown"])
 
     st.divider()
     st.caption("Demo note: the screen for unknown ingredients treats the 1,000 most common ingredient names, "

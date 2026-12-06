@@ -12,6 +12,14 @@ APP = str(Path(__file__).resolve().parents[1] / "app.py")
 TIMEOUT = 120  # the first run checks every product, which takes a few seconds
 
 
+@pytest.fixture(autouse=True)
+def private_data_files(tmp_path, monkeypatch):
+    """The app writes to data/unknown_prescriptions.csv and data/user_added.csv; tests must never touch the real ones."""
+    from regimen.data import unknown_prescriptions, user_products
+    monkeypatch.setattr(unknown_prescriptions, "PATH", tmp_path / "unknown_prescriptions.csv")
+    monkeypatch.setattr(user_products, "PATH", tmp_path / "user_added.csv")
+
+
 def fresh_app():
     """Opens the app and moves past the welcome page."""
     at = AppTest.from_file(APP, default_timeout=TIMEOUT).run()
@@ -181,3 +189,31 @@ def test_saving_without_a_brand_shows_an_error_and_writes_nothing(tmp_path, monk
     next(b for b in at.button if b.key == "save_0").click().run()
     assert any("brand" in e.value for e in at.error)
     assert not (tmp_path / "user_added.csv").exists()
+
+
+def test_an_unknown_prescription_is_logged_explained_and_can_ask_for_an_email(tmp_path):
+    from regimen.data.unknown_prescriptions import load_requests
+    at = fresh_app()
+    at.selectbox[0].set_value("Not pregnant")
+    at.text_input[0].set_value("metformin")
+    at = press(at, "Build my regimen")
+    assert not at.exception
+    assert len(at.error) == 1  # the clinician referral stays
+    assert any("do not have metformin in our rules yet" in i.value for i in at.info)
+    assert [(r["prescription"], r["email"]) for r in load_requests()] == [("metformin", "")]
+    next(t for t in at.text_input if t.key == "notify_email").set_value("not an email").run()
+    at = press(at, "Email me when it is added")
+    assert any("valid email" in e.value for e in at.error)
+    next(t for t in at.text_input if t.key == "notify_email").set_value("Pat@Example.com").run()
+    at = press(at, "Email me when it is added")
+    assert any("We will email you" in x.value for x in at.success)
+    assert [(r["prescription"], r["email"]) for r in load_requests()] == [("metformin", ""), ("metformin", "pat@example.com")]
+
+
+def test_known_prescriptions_are_not_logged():
+    from regimen.data.unknown_prescriptions import load_requests
+    at = fresh_app()
+    at.selectbox[0].set_value("Not pregnant")
+    at.multiselect[0].set_value(["tretinoin"])
+    press(at, "Build my regimen")
+    assert load_requests() == []

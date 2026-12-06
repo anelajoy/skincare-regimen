@@ -17,6 +17,9 @@ venv/
 # Products added by people using the app (unverified, local)
 data/user_added.csv
 
+# Prescriptions we do not cover yet, with optional emails (private, local)
+data/unknown_prescriptions.csv
+
 # Raw data (large; the processed table IS committed)
 data/raw/
 *.csv.gz
