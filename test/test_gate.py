@@ -17,7 +17,7 @@ def test_isotretinoin_is_referred_for_every_pregnant_like_answer(status):
 
 @pytest.mark.parametrize("status", ["pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"])
 def test_topical_retinoids_are_flagged(status):
-    for drug in ("tretinoin", "adapalene"):
+    for drug in ("tretinoin", "adapalene", "tazarotene"):
         assert gate(status, drug)["action"] == "FLAG"
 
 

@@ -65,3 +65,9 @@ def test_words_that_disagree_or_are_unknown_are_not_guessed():
     assert match_drug("tretinoin isotretinoin")["status"] == "UNKNOWN"  # two different drugs
     assert match_drug("differin metformin")["status"] == "UNKNOWN"  # one word unknown
     assert match_drug("metformin foam")["status"] == "UNKNOWN"
+
+
+def test_tazarotene_and_its_brand_names_are_known():
+    assert match_drug("tazarotene")["actives"] == ["tazarotene"]
+    assert match_drug("Avage 0.1% cream")["actives"] == ["tazarotene"]
+    assert match_drug("Tazorac")["actives"] == ["tazarotene"]

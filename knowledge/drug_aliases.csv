@@ -32,3 +32,5 @@ protopic,tacrolimus,confident,brand name
 kenalog,triamcinolone acetonide,verify,brand name
 triamcinolone,triamcinolone acetonide,confident,short form
 aldactone,spironolactone,verify,brand name
+avage,tazarotene,confident,"brand name (the cream in the label we used, 021184s009lbl.pdf)"
+tazorac,tazarotene,verify,"brand name, not in the label we used"
