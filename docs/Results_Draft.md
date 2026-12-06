@@ -71,16 +71,16 @@ field. Scored by exact match per field after the checks.
   after the matcher fixes. The expected labels were drafted with Claude's help and reviewed before the model was
   scored. No label was changed after seeing results. This is the cleaner number.
 
-| Field | Development, first run (50) | Development, after fixes (50) | Held-out (18) | Held-out, after prompt rule (18) |
-|---|---|---|---|---|
-| Pregnancy status | 100% | 100% | 100% | 100% |
-| Prescriptions | 90% | 100% | 94.4% (17/18) | 94.4% (17/18) |
-| Concerns | 100% | 100% | 100% | 100% |
-| Avoided categories | 100% | 100% | 100% | 100% |
-| Avoided ingredients | 100% | 100% | 94.4% (17/18) | 100% |
-| **All fields correct** | **90% (45/50)** | 100% | **88.9% (16/18)** | 94.4% (17/18) |
+| Field | Development, first run (50) | Development, after fixes (50) | Held-out (18) | Held-out, after prompt rule (18) | Final: development (50) | Final: held-out (18) |
+|---|---|---|---|---|---|---|
+| Pregnancy status | 100% | 100% | 100% | 100% | 100% | 100% |
+| Prescriptions | 90% | 100% | 94.4% (17/18) | 94.4% (17/18) | 100% | 100% |
+| Concerns | 100% | 100% | 100% | 100% | 100% | 100% |
+| Avoided categories | 100% | 100% | 100% | 100% | 100% | 100% |
+| Avoided ingredients | 100% | 100% | 94.4% (17/18) | 100% | 100% | 100% |
+| **All fields correct** | **90% (45/50)** | 100% | **88.9% (16/18)** | 94.4% (17/18) | 100% (50/50) | 100% (18/18) |
 
-The last column is the same 18 cases scored again after a parser-instruction change that was designed from one
+The fourth column is the same 18 cases scored again after a parser-instruction change that was designed from one
 of the held-out misses (see miss 2). It shows the change works on its case and breaks nothing: the development
 set stayed at 100% (50/50) with the new instruction. It is not an independent accuracy figure, so report the
 third column, 88.9%, as the clean held-out number. Each set was scored once per version, and model answers can
@@ -88,7 +88,15 @@ vary between runs.
 
 95% intervals (Wilson) for the all-fields figure: first run on the development set 79% to 96%; held-out
 67% to 97%. The held-out set is small, so say "about 89%" and do not read the difference from 90% as meaningful. For the
-after-rule column, 17 of 18 has an interval of about 74% to 99%.
+after-rule column, 17 of 18 has an interval of about 74% to 99%. For the final columns, 18 of 18 has an interval
+of about 82% to 100% and 50 of 50 about 93% to 100%.
+
+**Final columns (both changes together).** These are the last two columns: the word-by-word matcher fix and the
+"not sure means avoid" rule, scored together (`results/parser_accuracy_v3.csv`, `results/parser_accuracy_holdout_v3.csv`).
+Both sets reach 100% on every field. Do not report this as the accuracy: both changes were designed from the
+held-out misses and the matcher was also fixed against the development set, so the held-out set is no longer
+unseen. The honest summary is "about 89% on unseen cases, and the two misses found were fixed and now pass".
+A new unseen set would be needed for a clean figure after the changes.
 
 **Development set, first-run misses.** Five prescription misses: "BPO wash" (not read as benzoyl peroxide),
 "Accutane (isotretinoin)" (parenthesis not handled), and three cases where the scorer counted "minoxidil foam"
@@ -100,7 +108,7 @@ matcher was fixed for the first two, and the scorer and one label for the rest.
    adapalene. The matcher was fixed afterwards to read a multi-word name when every word is a known drug and all
    agree (merged in pull request 4). The fix was designed from this case, so do not count it as an independent
    improvement. The "after prompt rule" scoring was run before this fix was in the code, so this case is still a
-   miss in that column. The combined state (both changes) has not been scored.
+   miss in that column; it passes in the final column, where both changes are in place.
 2. "...not sure if I'm allergic to zinc oxide": the model returned no avoided ingredient, where the label expects
    `zinc oxide`. A strict reading of "use only what is stated" supports the model, but it is the unsafe
    direction, because a possible allergen is not avoided. The decision was made that "not sure if allergic to X"
@@ -128,22 +136,22 @@ whether the synthetic generator is realistic.
 
 Main table: average over the 24 settings (4 history sizes x 3 noise x 2 confounder), 0.5 known share.
 
-| Method | Top-1 | Top-3 | Top-5 | MRR |
-|---|---|---|---|---|
-| **Scorer (full)** | 0.101 [0.092, 0.109] | 0.270 [0.258, 0.283] | 0.381 [0.368, 0.394] | 0.232 [0.224, 0.241] |
-| Scorer, no position weighting | 0.133 [0.123, 0.142] | 0.295 [0.283, 0.308] | 0.383 [0.370, 0.396] | 0.253 [0.243, 0.261] |
+| Method                          | Top-1                | Top-3                | Top-5                | MRR                  |
+|---------------------------------|----------------------|----------------------|----------------------|----------------------|
+| **Scorer (full)**               | 0.101 [0.092, 0.109] | 0.270 [0.258, 0.283] | 0.381 [0.368, 0.394] | 0.232 [0.224, 0.241] |
+| Scorer, no position weighting   | 0.133 [0.123, 0.142] | 0.295 [0.283, 0.308] | 0.383 [0.370, 0.396] | 0.253 [0.243, 0.261] |
 | Scorer, no universal downweight | 0.092 [0.083, 0.099] | 0.248 [0.236, 0.260] | 0.361 [0.348, 0.374] | 0.219 [0.211, 0.227] |
 | Scorer, no known-allergen prior | 0.029 [0.024, 0.033] | 0.072 [0.065, 0.079] | 0.122 [0.113, 0.131] | 0.098 [0.093, 0.103] |
-| Baseline: random | 0.020 [0.016, 0.024] | 0.060 [0.053, 0.066] | 0.098 [0.090, 0.106] | 0.084 [0.080, 0.088] |
-| Baseline: raw frequency | 0.021 [0.018, 0.026] | 0.065 [0.059, 0.072] | 0.113 [0.103, 0.121] | 0.089 [0.085, 0.094] |
+| Baseline: random                | 0.020 [0.016, 0.024] | 0.060 [0.053, 0.066] | 0.098 [0.090, 0.106] | 0.084 [0.080, 0.088] |
+| Baseline: raw frequency         | 0.021 [0.018, 0.026] | 0.065 [0.059, 0.072] | 0.113 [0.103, 0.121] | 0.089 [0.085, 0.094] |
 | Baseline: unsmoothed odds ratio | 0.023 [0.019, 0.028] | 0.069 [0.062, 0.075] | 0.113 [0.104, 0.121] | 0.094 [0.090, 0.099] |
 
 **Top-3 recall by history size** (same averaging, 4,800 users in total per method; each column is 1,200 users):
 
-| Method | 3 | 5 | 10 | 20 |
-|---|---|---|---|---|
-| Scorer (full) | 0.227 [0.204, 0.250] | 0.256 [0.232, 0.281] | 0.277 [0.252, 0.302] | 0.323 [0.295, 0.347] |
-| Scorer, no prior | 0.062 [0.048, 0.076] | 0.067 [0.053, 0.082] | 0.077 [0.062, 0.093] | 0.082 [0.067, 0.096] |
+| Method                                | 3                    | 5                    | 10                   | 20                   |
+|---------------------------------------|----------------------|----------------------|----------------------|----------------------|
+| Scorer (full)                         | 0.227 [0.204, 0.250] | 0.256 [0.232, 0.281] | 0.277 [0.252, 0.302] | 0.323 [0.295, 0.347] |
+| Scorer, no prior                      | 0.062 [0.048, 0.076] | 0.067 [0.053, 0.082] | 0.077 [0.062, 0.093] | 0.082 [0.067, 0.096] |
 | Best baseline (unsmoothed odds ratio) | 0.086 [0.070, 0.102] | 0.067 [0.052, 0.081] | 0.069 [0.055, 0.084] | 0.052 [0.040, 0.066] |
 
 **Top-3 recall by label noise:** scorer 0.332 (0%), 0.283 (10%), 0.197 (20%). Best baseline: 0.099, 0.071, 0.051.
@@ -151,10 +159,10 @@ Main table: average over the 24 settings (4 history sizes x 3 noise x 2 confound
 
 **Share of culprits that are known allergens** (history 10, noise 10%, confounders 20%, top-3, 200 users per column):
 
-| Method | 0.0 | 0.5 | 1.0 |
-|---|---|---|---|
-| Scorer (full) | 0.020 [0.005, 0.040] | 0.270 [0.210, 0.335] | 0.450 [0.385, 0.520] |
-| Scorer, no prior | 0.045 [0.020, 0.075] | 0.050 [0.025, 0.085] | 0.015 [0.000, 0.035] |
+| Method                     | 0.0                  | 0.5                  | 1.0                  |
+|----------------------------|----------------------|----------------------|----------------------|
+| Scorer (full)              | 0.020 [0.005, 0.040] | 0.270 [0.210, 0.335] | 0.450 [0.385, 0.520] |
+| Scorer, no prior           | 0.045 [0.020, 0.075] | 0.050 [0.025, 0.085] | 0.015 [0.000, 0.035] |
 | Best baseline (odds ratio) | 0.025 [0.005, 0.050] | 0.035 [0.010, 0.060] | 0.040 [0.015, 0.070] |
 
 **Abstention.** The scorer declines to rank in 12.6% of users at history 3, 7.4% at 5, 3.8% at 10 and 1.8% at
