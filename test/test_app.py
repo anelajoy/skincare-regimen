@@ -13,7 +13,18 @@ TIMEOUT = 120  # the first run checks every product, which takes a few seconds
 
 
 def fresh_app():
-    return AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+    """Opens the app and moves past the welcome page."""
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+    at.button[0].click().run()
+    return at
+
+
+def test_the_welcome_page_says_what_the_app_is_for_and_has_a_start_button():
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "daily" in text and "cleanser" in text and "moisturizer" in text and "sunscreen" in text
+    assert [b.label for b in at.button] == ["Get started"]
 
 
 def test_the_page_loads_with_the_form_and_no_errors():

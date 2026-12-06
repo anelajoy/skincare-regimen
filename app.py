@@ -142,10 +142,28 @@ def show_regimen(result: dict):
         st.dataframe(shown.head(200), hide_index=True)
 
 
+def welcome_page():
+    """The first page: says what the app is for. The button moves on to the questions."""
+    st.markdown("This tool recommends the three products of a **daily** routine:")
+    st.markdown("- a **cleanser**\n- a **moisturizer**\n- a **sunscreen**")
+    st.markdown("Tell us about your skin, your allergies and any prescriptions you use. We leave out every product "
+                "with an ingredient you should avoid, and if a prescription needs a clinician's advice we say so "
+                "instead of recommending products. These safety decisions are made by plain code, never by an AI model.")
+    st.markdown("It is not for treating acne, eczema or any other condition, and it does not recommend serums, "
+                "masks or other extra steps.")
+    if st.button("Get started"):
+        st.session_state["started"] = True
+        st.rerun()
+
+
 def main():
     st.set_page_config(page_title="Allergen-Aware Skincare Regimen Builder")
     st.title("Allergen-Aware Skincare Regimen Builder")
     st.caption("Course project prototype. Not medical advice: ask a clinician or pharmacist about your prescriptions.")
+
+    if not st.session_state.get("started"):
+        welcome_page()
+        return
 
     st.markdown("#### Fill in a form")
     answered = profile_form()
