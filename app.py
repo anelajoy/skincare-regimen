@@ -12,7 +12,8 @@ import pandas as pd
 import streamlit as st
 
 from regimen.data.ingredient_lists import curated_names
-from regimen.generate import generate_regimen, load_concerns
+from regimen.data.lookup import NEEDS_LIST_MESSAGE, ProductIndex, resolve
+from regimen.generate import check_product, generate_regimen, load_concerns
 from regimen.llm.parser import parse_profile
 from regimen.safety.knowledge import load_members, load_rules
 
@@ -46,6 +47,11 @@ def demo_vocabulary() -> list:
     return common + curated_names(load_products())
 
 
+@st.cache_resource
+def load_index() -> ProductIndex:
+    return ProductIndex(load_products())
+
+
 def split_commas(text: str) -> list:
     return [part.strip() for part in text.split(",") if part.strip()]
 
@@ -70,10 +76,64 @@ def profile_form():
     return profile, us_only
 
 
+def product_answer(check: dict):
+    """Shows what check_product found, in plain words."""
+    gate = check["gate"]
+    if check["status"] is None:
+        st.error(gate["message"])
+        return
+    if gate["action"] == "FLAG":
+        st.warning(gate["message"])
+    if check["status"] == "KEEP":
+        st.success("Passes your safety checks: no ingredient you should avoid was found.")
+    elif check["status"] == "EXCLUDE":
+        st.error("Not recommended for you: " + "; ".join(check["reasons"]))
+    else:
+        st.warning("We could not fully check this list (" + "; ".join(check["reasons"]) + "). Treat it as unchecked.")
+    for concern, found in check["helpful"].items():
+        st.markdown(f"For **{concern}** skin: " + (("contains " + ", ".join(found)) if found
+                    else "none of the ingredients we know help with this were found"))
+    if check["irritants"]:
+        st.caption("Possible irritants in the list: " + ", ".join(check["irritants"]))
+
+
+def product_questions(profile: dict, names: list):
+    """For each product the person asked about: look it up, let them pick if unsure, ask them to
+    paste the ingredient list if we do not have it, then check it against their profile."""
+    index = load_index()
+    st.markdown("**Products you asked about**")
+    for i, name in enumerate(names):
+        st.markdown(f"*{name}*")
+        result = resolve(index, name)
+        if result["status"] == "AMBIGUOUS":
+            none = "None of these"
+            labels = {c["label"]: c["code"] for c in result["candidates"]}
+            pick = st.selectbox("We found similar products. Is yours one of these?", [none, *labels], key=f"pick_{i}")
+            if pick == none:
+                result = {"status": "NEEDS_LIST", "message": NEEDS_LIST_MESSAGE}
+            else:
+                result = resolve(index, name, chosen_code=labels[pick])
+        raw = index.by_code[result["code"]]["raw"] if result["status"] == "MATCHED" else None
+        if result["status"] == "MATCHED":
+            st.caption(f"Found in our products: {result['matched_label']}")
+        else:  # NEEDS_LIST
+            st.info(result["message"])
+            pasted = st.text_area("Ingredient list for this product", key=f"paste_{i}")
+            if not pasted.strip():
+                continue
+            checked = resolve(index, name, pasted_list=pasted)
+            if checked["status"] != "PASTED":
+                st.warning(checked["message"])
+                continue
+            raw = pasted
+        product_answer(check_product(raw, profile, extra_recognized=demo_vocabulary()))
+
+
 def text_mode():
     """Describe yourself in words. A language model reads the text; code checks what it returned.
     Returns (profile, us_only) when the button is pressed, else None."""
-    text = st.text_area("Describe yourself: pregnancy or breastfeeding, prescriptions, skin concerns, allergies")
+    text = st.text_area("Describe yourself (pregnancy or breastfeeding, prescriptions, skin concerns, allergies) "
+                         "or ask about a product, for example: is Dr Althea 365 cream good for dry skin?")
     st.caption("Your text is sent to the Anthropic API to be read. Do not include your name or other identifying details.")
     if st.button("Read my description") and text.strip():
         with st.spinner("Reading..."):
@@ -98,6 +158,11 @@ def text_mode():
     start = codes.index(profile["pregnancy_status"]) if profile["pregnancy_status"] else None
     choice = st.selectbox("Are you pregnant or breastfeeding? (please confirm)", labels, index=start, key="text_pregnancy")
     us_only = st.checkbox("Only products sold in the US", key="text_us_only")
+    if parsed.get("products"):
+        if choice is None:
+            st.caption("Answer the pregnancy question above to check the products you asked about.")
+        else:
+            product_questions({**profile, "pregnancy_status": PREGNANCY_CHOICES[choice]}, parsed["products"])
     if st.button("Build my regimen from this"):
         if choice is None:
             st.error("Please answer the pregnancy question first.")

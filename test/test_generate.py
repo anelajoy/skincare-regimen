@@ -3,7 +3,7 @@
 """
 import pandas as pd
 
-from regimen.generate import generate_regimen, score_product
+from regimen.generate import check_product, generate_regimen, score_product
 
 NAMES = ["aqua", "glycerin", "panthenol", "niacinamide", "parfum", "linalool", "dimethicone", "carbomer",
          "phenoxyethanol", "squalane", "sodium hyaluronate"]
@@ -117,3 +117,21 @@ def test_each_slot_lists_runners_up_after_the_best_product():
     pick = run(products)["picks"]["cleanser"]
     assert pick["code"] == 1 and [a["code"] for a in pick["alternatives"]] == [5, 6]
     assert run(full_set())["picks"]["moisturizer"]["alternatives"] == []
+
+
+PROFILE = {"pregnancy_status": "not_pregnant", "prescriptions": [], "concerns": ["dry"]}
+
+
+def test_check_product_keeps_a_clean_list_and_shows_helpful_ingredients():
+    r = check_product("aqua, glycerin, panthenol, dimethicone", PROFILE, extra_recognized=NAMES)
+    assert r["status"] == "KEEP" and r["helpful"]["dry"]
+
+
+def test_check_product_excludes_a_list_with_an_avoided_ingredient():
+    r = check_product("aqua, glycerin, parfum", {**PROFILE, "avoid_categories": ["fragrance"]}, extra_recognized=NAMES)
+    assert r["status"] == "EXCLUDE" and any("parfum" in x for x in r["reasons"])
+
+
+def test_check_product_gives_no_verdict_when_the_gate_refers():
+    r = check_product("aqua", {"pregnancy_status": "pregnant", "prescriptions": ["isotretinoin"]}, extra_recognized=NAMES)
+    assert r["status"] is None and r["gate"]["action"] == "REFER"

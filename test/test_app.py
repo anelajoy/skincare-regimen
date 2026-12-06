@@ -75,3 +75,37 @@ def test_describe_box_without_an_api_key_shows_an_error_and_the_form_still_works
     at.multiselect[0].set_value(["isotretinoin"])
     next(b for b in at.button if b.label == "Build my regimen").click().run()
     assert not at.exception
+
+
+def asked_about(product_text, pregnancy="not_pregnant", **profile_fields):
+    """The app after the text box read 'description' and found a product the person asked about."""
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT)
+    at.session_state["started"] = True
+    profile = {"pregnancy_status": pregnancy, "prescriptions": [], "concerns": ["dry"], "avoid_categories": [],
+               "avoid_ingredients": [], **profile_fields}
+    at.session_state["parsed"] = {"profile": profile, "products": [product_text], "missing": [],
+                                  "corrections": [], "ignored": {}}
+    return at.run()
+
+
+def test_a_product_we_have_is_found_and_checked():
+    at = asked_about("Dr Althea 147 barrier cream")
+    assert not at.exception
+    assert any("Found in our products" in c.value for c in at.caption)
+    assert at.success or at.error or at.warning
+
+
+def test_an_unknown_product_asks_for_the_ingredient_list_then_checks_it():
+    at = asked_about("Totally Made Up Cream 9000")
+    assert any("paste its ingredient list" in i.value for i in at.info)
+    box = next(t for t in at.text_area if t.key == "paste_0")
+    box.set_value("aqua, glycerin, panthenol, dimethicone").run()
+    assert not at.exception
+    assert len(at.success) == 1 and any("dry" in m.value for m in at.markdown)
+
+
+def test_a_pasted_list_with_an_avoided_ingredient_is_not_recommended():
+    at = asked_about("Totally Made Up Cream 9000", avoid_ingredients=["glycerin"])
+    next(t for t in at.text_area if t.key == "paste_0").set_value("aqua, glycerin, dimethicone").run()
+    assert not at.exception
+    assert len(at.error) == 1 and "glycerin" in at.error[0].value

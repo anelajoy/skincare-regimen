@@ -55,3 +55,9 @@ def test_model_unavailable_gives_error():
     def broken(text):
         raise LLMUnavailable("down")
     assert parse_profile("x", ask=broken) == {"profile": None, "error": "down"}
+
+
+def test_products_asked_about_are_kept_as_typed_and_limited():
+    r = parse_profile("x", ask=fake(pregnancy_status=None, products=[" Dr Althea 365 cream ", "Dr Althea 365 cream", 5, "b", "c", "d", "e", "f"]))
+    assert r["products"] == ["Dr Althea 365 cream", "b", "c", "d", "e"]
+    assert parse_profile("x", ask=fake(pregnancy_status=None))["products"] == []

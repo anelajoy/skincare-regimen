@@ -12,6 +12,8 @@ about safety. Everything it returns is checked in plain code before it is used:
       cannot match is kept as typed, and the gate sends an unknown prescription to a clinician
     - avoid_categories and concerns must be names from our knowledge files; others are listed as ignored
     - avoid_ingredients are kept as typed (the safety engine handles synonyms and misspellings)
+    - products are only names the person asked about; the app looks each one up in our product table
+      and, if it is not there, asks the person to paste the ingredient list. The model never supplies ingredients.
 If the model is unreachable or answers with something unreadable, nothing is guessed:
 the result has an "error" and the app falls back to its form.
 """
@@ -25,6 +27,7 @@ from regimen.safety.gate import STATUSES
 from regimen.safety.knowledge import load_members
 
 MODEL = "claude-opus-5-5"  # a one-line switch; claude-haiku-5-5 is about 40x cheaper per token
+MAX_PRODUCTS = 5  # products checked from one description
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 SYSTEM = """You extract facts from a person's description of themselves for a skincare app.
@@ -34,6 +37,8 @@ Return ONLY a JSON object with exactly these keys:
   "concerns": list, each one of {concerns}
   "avoid_categories": list, each one of {categories}
   "avoid_ingredients": list of specific ingredient names the person wants to avoid, as written
+  "products": list of specific skincare products the person asks about or says they use, as written
+      (brand and product name, keeping any numbers exactly); a brand alone is not a product
 Rules:
 - Use only what the person states. Never guess or add anything. If a fact is missing, use null or [].
 - Map the person's words onto the allowed values: "unscented" or "no perfume" means the category
@@ -103,7 +108,7 @@ def _strings(value) -> list:
 
 
 def validate(raw: dict) -> dict:
-    """Check the model's answer in code. Returns {"profile", "missing", "corrections", "ignored"}."""
+    """Check the model's answer in code. Returns {"profile", "products", "missing", "corrections", "ignored"}."""
     allowed = allowed_values()
     missing, ignored = [], {}
 
@@ -126,7 +131,8 @@ def validate(raw: dict) -> dict:
                "concerns": keep_known("concerns", allowed["concerns"]),
                "avoid_categories": keep_known("avoid_categories", allowed["categories"]),
                "avoid_ingredients": list(dict.fromkeys(_strings(raw.get("avoid_ingredients"))))}
-    return {"profile": profile, "missing": missing, "corrections": matched["corrections"], "ignored": ignored}
+    products = list(dict.fromkeys(_strings(raw.get("products"))))[:MAX_PRODUCTS]
+    return {"profile": profile, "products": products, "missing": missing, "corrections": matched["corrections"], "ignored": ignored}
 
 
 def parse_profile(text: str, ask=call_llm) -> dict:
