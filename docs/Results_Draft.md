@@ -32,15 +32,15 @@ spellings of an allergen; 150 misspelled allergens; 150 category words; 150 pres
 misspelled or unknown drug names. For every product the engine KEPT, an independent audit (a second
 implementation in `regimen/safety/audit.py`) re-reads the raw ingredient text and looks for any banned name.
 
-| | 20% cutoff | 30% cutoff |
-|---|---|---|
-| Kept product decisions checked by the audit | 475,575 | 584,241 |
-| **Hard violations** (a kept product contains a banned name) | **0** | **0** |
-| **Gate violations** (a case that must be referred was not) | **0** | **0** |
-| Limit cases (audit disagrees on a "first n positions" rule) | 0 | 0 |
-| Excluded products the audit also finds a banned name in | 408,149 of 410,889 (99.3%) | 477,011 of 481,185 (99.1%) |
+|                                                             | 20% cutoff                 | 30% cutoff                 |
+|-------------------------------------------------------------|----------------------------|----------------------------|
+| Kept product decisions checked by the audit                 | 459,931                    | 565,159                    |
+| **Hard violations** (a kept product contains a banned name) | **0**                      | **0**                      |
+| **Gate violations** (a case that must be referred was not)  | **0**                      | **0**                      |
+| Limit cases (audit disagrees on a "first n positions" rule) | 0                          | 0                          |
+| Excluded products the audit also finds a banned name in     | 400,875 of 403,693 (99.3%) | 468,307 of 472,613 (99.1%) |
 
-Of the 400 random profiles, 42 were referred without a regimen. All 40 unknown-drug profiles were referred.
+Of the 400 random profiles, 67 were referred without a regimen. All 40 unknown-drug profiles were referred.
 The remaining exclusions (about 0.7 to 0.9%) are the cost of the fuzzy and keyword rules: products excluded
 where the audit finds no banned name. They are cautious, not unsafe.
 
@@ -56,6 +56,11 @@ where the audit finds no banned name. They are cautious, not unsafe.
   predated the rule that breastfeeding with isotretinoin is referred. After the evaluation was updated to match
   the gate, the count was 0. You may want to mention this as an example of the two sides being checked against
   each other.
+- The numbers in the table are from the run after tazarotene was added to the rules and referred in pregnancy.
+  Adding a prescription changes which random profiles are drawn (more referrals, and different product counts),
+  so the figures moved slightly from the earlier run (for example 42 referred before, 67 now). Hard and gate
+  violations were 0 in both. The gate now refers tazarotene for pregnant-like answers because its label says it is
+  contraindicated in pregnancy.
 
 ## 3. Input parsing
 
