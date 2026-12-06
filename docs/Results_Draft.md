@@ -85,7 +85,7 @@ field. Scored by exact match per field after the checks.
   after the matcher fixes. The expected labels were drafted with Claude's help and reviewed before the model was
   scored. No label was changed after seeing results. This is the cleaner number.
 
-| Field | Development, first run (50) | Development, after fixes (50) | Held-out (18) | Held-out, after prompt rule (18) | Final: development (50) | Final: held-out (18) |
+| Field | Development, first run (50) | Development, after fixes (50) | Held-out (18) | Held-out, after prompt rule (18) | Both changes (v3): development (50) | Both changes (v3): held-out (18) |
 |---|---|---|---|---|---|---|
 | Pregnancy status | 100% | 100% | 100% | 100% | 100% | 100% |
 | Prescriptions | 90% | 100% | 94.4% (17/18) | 94.4% (17/18) | 100% | 100% |
@@ -105,12 +105,38 @@ vary between runs.
 after-rule column, 17 of 18 has an interval of about 74% to 99%. For the final columns, 18 of 18 has an interval
 of about 82% to 100% and 50 of 50 about 93% to 100%.
 
-**Final columns (both changes together).** These are the last two columns: the word-by-word matcher fix and the
+**Last two columns (both changes together, run v3).** These are the word-by-word matcher fix and the
 "not sure means avoid" rule, scored together (`results/parser_accuracy_v3.csv`, `results/parser_accuracy_holdout_v3.csv`).
 Both sets reach 100% on every field. Do not report this as the accuracy: both changes were designed from the
 held-out misses and the matcher was also fixed against the development set, so the held-out set is no longer
 unseen. The honest summary is "about 89% on unseen cases, and the two misses found were fixed and now pass".
 A new unseen set would be needed for a clean figure after the changes.
+
+**After adding the product field (runs v4 and v5).** The parser was later extended to also pull out the products a
+person asks about ("is innisfree sunscreen good for dry skin?"), so the accuracy script was run again on both sets
+(`results/parser_accuracy_v4.csv`, `_holdout_v4.csv`, `_v5.csv`, `_holdout_v5.csv`).
+
+| Field | v4 development (50) | v4 held-out (18) | v5 development (50) | v5 held-out (18) |
+|---|---|---|---|---|
+| Pregnancy status | 100% | 100% | 100% | 100% |
+| Prescriptions | 98% (49/50) | 100% | 100% | 100% |
+| Concerns | 100% | 100% | 100% | 100% |
+| Avoided categories | 100% | 100% | 100% | 100% |
+| Avoided ingredients | 100% | 100% | 100% | 100% |
+| **All fields correct** | **98% (49/50)** | 100% (18/18) | 100% (50/50) | 100% (18/18) |
+
+v4 is the new parser prompt as first written. It missed one development case, "I use retinol serum, not pregnant":
+the model listed "retinol serum" only as a product and left prescriptions empty, in 3 of 3 repeat calls. That is a
+safety problem, because `retinol` is in the rule table and a pregnant person mentioning a retinol serum would have
+reached the pregnancy gate with no retinoid listed. The prompt was changed so that a product named for a drug or
+active ingredient is listed both as a product and as a prescription (the drug name). v5 is the full re-run after that
+change. It scored 100% on both sets. Intervals (Wilson, all fields): v4 development 90% to 100%; the 18-case runs 82% to
+100%; v5 development 93% to 100%.
+
+How to describe this: the v5 fix was written after seeing one development case fail, and the held-out set was already
+18 of 18 before the fix, so these numbers show no regression, not new accuracy on unseen data. Each version was run
+once and the model's answers can vary a little between runs. Keep v4 in the report as an example of re-testing after
+a feature change catching a safety issue.
 
 **Development set, first-run misses.** Five prescription misses: "BPO wash" (not read as benzoyl peroxide),
 "Accutane (isotretinoin)" (parenthesis not handled), and three cases where the scorer counted "minoxidil foam"
