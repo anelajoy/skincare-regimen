@@ -106,9 +106,12 @@ def product_questions(profile: dict, names: list):
         st.markdown(f"*{name}*")
         result = resolve(index, name)
         if result["status"] == "AMBIGUOUS":
-            none = "None of these"
+            none = "None of these (I will paste the ingredient list)"
             labels = {c["label"]: c["code"] for c in result["candidates"]}
-            pick = st.selectbox("We found similar products. Is yours one of these?", [none, *labels], key=f"pick_{i}")
+            pick = st.selectbox("We found similar products. Is yours one of these?", [*labels, none], index=None,
+                                placeholder="Choose one", key=f"pick_{i}")
+            if pick is None:
+                continue  # wait for the person to choose
             if pick == none:
                 result = {"status": "NEEDS_LIST", "message": NEEDS_LIST_MESSAGE}
             else:
@@ -147,7 +150,7 @@ def text_mode():
 
     profile = parsed["profile"]
     st.markdown("**What we understood** (check this before continuing)")
-    st.json({k: v for k, v in profile.items() if k != "pregnancy_status"})
+    st.json({**{k: v for k, v in profile.items() if k != "pregnancy_status"}, "products asked about": parsed.get("products", [])})
     for note in parsed["corrections"]:
         st.info(note)
     for key, names in parsed["ignored"].items():
@@ -160,7 +163,7 @@ def text_mode():
     us_only = st.checkbox("Only products sold in the US", key="text_us_only")
     if parsed.get("products"):
         if choice is None:
-            st.caption("Answer the pregnancy question above to check the products you asked about.")
+            st.info("Answer the pregnancy question above, then we will check the products you asked about.")
         else:
             product_questions({**profile, "pregnancy_status": PREGNANCY_CHOICES[choice]}, parsed["products"])
     if st.button("Build my regimen from this"):

@@ -95,6 +95,15 @@ def test_a_product_we_have_is_found_and_checked():
     assert at.success or at.error or at.warning
 
 
+def test_similar_products_wait_for_a_choice_before_asking_for_a_list():
+    at = asked_about("innisfree sunscreen")
+    assert at.selectbox[-1].key == "pick_0" and not any("paste its ingredient list" in i.value for i in at.info)
+    pick = next(s for s in at.selectbox if s.key == "pick_0")
+    pick.select(pick.options[0]).run()
+    assert not at.exception and any("Found in our products" in c.value for c in at.caption)
+    assert at.success or at.error or at.warning
+
+
 def test_an_unknown_product_asks_for_the_ingredient_list_then_checks_it():
     at = asked_about("Totally Made Up Cream 9000")
     assert any("paste its ingredient list" in i.value for i in at.info)

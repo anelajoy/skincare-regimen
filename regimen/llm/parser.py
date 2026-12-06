@@ -37,8 +37,9 @@ Return ONLY a JSON object with exactly these keys:
   "concerns": list, each one of {concerns}
   "avoid_categories": list, each one of {categories}
   "avoid_ingredients": list of specific ingredient names the person wants to avoid, as written
-  "products": list of specific skincare products the person asks about or says they use, as written
-      (brand and product name, keeping any numbers exactly); a brand alone is not a product
+  "products": list of skincare products the person asks about or says they use, as written, keeping any
+      numbers exactly. A brand with a product name or a product type counts ("Dr Althea 365 cream",
+      "innisfree sunscreen"). A brand with no product ("I like face reality") does not.
 Rules:
 - Use only what the person states. Never guess or add anything. If a fact is missing, use null or [].
 - Map the person's words onto the allowed values: "unscented" or "no perfume" means the category
