@@ -148,11 +148,11 @@ def main():
     st.title("Allergen-Aware Skincare Regimen Builder")
     st.caption("Course project prototype. Not medical advice: ask a clinician or pharmacist about your prescriptions.")
 
-    form_tab, text_tab = st.tabs(["Fill in a form", "Describe in your own words"])
-    with form_tab:
-        answered = profile_form()
-    with text_tab:
-        answered = answered or text_mode()
+    st.markdown("#### Fill in a form")
+    answered = profile_form()
+    st.markdown("#### Or describe in your own words")
+    described = text_mode()  # always drawn, so the section stays on the page after the form is used
+    answered = answered or described
     if answered is not None:
         profile, us_only = answered
         with st.spinner("Checking products..."):
