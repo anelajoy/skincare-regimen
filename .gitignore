@@ -14,6 +14,9 @@ venv/
 # Notebooks
 .ipynb_checkpoints/
 
+# Products added by people using the app (unverified, local)
+data/user_added.csv
+
 # Raw data (large; the processed table IS committed)
 data/raw/
 *.csv.gz

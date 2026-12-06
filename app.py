@@ -13,6 +13,12 @@ import streamlit as st
 
 from regimen.data.ingredient_lists import curated_names
 from regimen.data.lookup import NEEDS_LIST_MESSAGE, ProductIndex, resolve
+from regimen.data.user_products import (
+    PRODUCT_TYPES,
+    add_product,
+    list_from_label_text,
+    load_user_products,
+)
 from regimen.generate import check_product, generate_regimen, load_concerns
 from regimen.llm.parser import parse_profile
 from regimen.safety.knowledge import load_members, load_rules
@@ -49,7 +55,9 @@ def demo_vocabulary() -> list:
 
 @st.cache_resource
 def load_index() -> ProductIndex:
-    return ProductIndex(load_products())
+    """Our products plus the ones people added. The added ones are only for product questions: the
+    regimen picks use load_products() alone."""
+    return ProductIndex(pd.concat([load_products(), load_user_products()], ignore_index=True))
 
 
 def split_commas(text: str) -> list:
@@ -97,11 +105,30 @@ def product_answer(check: dict):
         st.caption("Possible irritants in the list: " + ", ".join(check["irritants"]))
 
 
+def offer_to_save(i: int, name: str, text: str):
+    """Let the person keep a product they pasted, so it is found next time."""
+    st.markdown("**Save this product so we can find it next time?** It is kept on this computer, marked as "
+                "added by a user and not verified, and only used to answer questions like this one. "
+                "It is never used for the regimen picks.")
+    brand = st.text_input("Brand", key=f"brand_{i}")
+    product_name = st.text_input("Product name", value=name, key=f"pname_{i}")
+    product_type = st.selectbox("Type", PRODUCT_TYPES, index=None, placeholder="Choose one", key=f"ptype_{i}")
+    if st.button("Save this product", key=f"save_{i}"):
+        saved = add_product(brand, product_name, product_type or "", text)
+        if saved["ok"]:
+            load_index.clear()
+            st.session_state["flash"] = f"Saved {brand} {product_name}. It will be found from now on."
+            st.rerun()
+        st.error(saved["error"])
+
+
 def product_questions(profile: dict, names: list):
     """For each product the person asked about: look it up, let them pick if unsure, ask them to
     paste the ingredient list if we do not have it, then check it against their profile."""
     index = load_index()
     st.markdown("**Products you asked about**")
+    if "flash" in st.session_state:
+        st.success(st.session_state.pop("flash"))
     for i, name in enumerate(names):
         st.markdown(f"*{name}*")
         result = resolve(index, name)
@@ -116,20 +143,26 @@ def product_questions(profile: dict, names: list):
                 result = {"status": "NEEDS_LIST", "message": NEEDS_LIST_MESSAGE}
             else:
                 result = resolve(index, name, chosen_code=labels[pick])
-        raw = index.by_code[result["code"]]["raw"] if result["status"] == "MATCHED" else None
+        pasted = None
         if result["status"] == "MATCHED":
-            st.caption(f"Found in our products: {result['matched_label']}")
+            entry = index.by_code[result["code"]]
+            raw = entry["raw"]
+            st.caption(f"Found in our products: {result['matched_label']}"
+                       + ("  (added by a user, not verified)" if entry["source"] == "user" else ""))
         else:  # NEEDS_LIST
-            st.info(result["message"])
+            st.info(result["message"] + " You can paste the whole ingredients section of the label.")
             pasted = st.text_area("Ingredient list for this product", key=f"paste_{i}")
             if not pasted.strip():
                 continue
-            checked = resolve(index, name, pasted_list=pasted)
+            raw = list_from_label_text(pasted)
+            checked = resolve(index, name, pasted_list=raw)
             if checked["status"] != "PASTED":
                 st.warning(checked["message"])
                 continue
-            raw = pasted
+            st.caption("Ingredients we read: " + raw)
         product_answer(check_product(raw, profile, extra_recognized=demo_vocabulary()))
+        if pasted is not None:
+            offer_to_save(i, name, pasted)
 
 
 def text_mode():

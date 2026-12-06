@@ -79,6 +79,8 @@ def test_describe_box_without_an_api_key_shows_an_error_and_the_form_still_works
 
 def asked_about(product_text, pregnancy="not_pregnant", **profile_fields):
     """The app after the text box read 'description' and found a product the person asked about."""
+    import streamlit as st
+    st.cache_resource.clear()  # the product index is cached; a product saved by an earlier test must not leak in
     at = AppTest.from_file(APP, default_timeout=TIMEOUT)
     at.session_state["started"] = True
     profile = {"pregnancy_status": pregnancy, "prescriptions": [], "concerns": ["dry"], "avoid_categories": [],
@@ -118,3 +120,31 @@ def test_a_pasted_list_with_an_avoided_ingredient_is_not_recommended():
     next(t for t in at.text_area if t.key == "paste_0").set_value("aqua, glycerin, dimethicone").run()
     assert not at.exception
     assert len(at.error) == 1 and "glycerin" in at.error[0].value
+
+
+def test_a_pasted_product_can_be_saved_and_is_then_found_but_never_picked(tmp_path, monkeypatch):
+    from regimen.data import user_products
+    monkeypatch.setattr(user_products, "PATH", tmp_path / "user_added.csv")
+    at = asked_about("Qwzx Vrtl 9000")
+    next(t for t in at.text_area if t.key == "paste_0").set_value(
+        "Ingredients: Water, Glycerin, Panthenol, Dimethicone. Warnings: external use.").run()
+    assert any("Ingredients we read: Ingredients: Water, Glycerin, Panthenol, Dimethicone" in c.value for c in at.caption)
+    next(t for t in at.text_input if t.key == "brand_0").set_value("Zorblax").run()
+    next(s for s in at.selectbox if s.key == "ptype_0").select("moisturizer").run()
+    next(b for b in at.button if b.key == "save_0").click().run()
+    assert not at.exception
+    assert (tmp_path / "user_added.csv").exists()
+    assert any("added by a user, not verified" in c.value for c in at.caption)
+    # the regimen picks never use user-added products
+    assert not any(str(code).startswith("user-") for code in at.session_state["parsed"].get("products", []))
+
+
+def test_saving_without_a_brand_shows_an_error_and_writes_nothing(tmp_path, monkeypatch):
+    from regimen.data import user_products
+    monkeypatch.setattr(user_products, "PATH", tmp_path / "user_added.csv")
+    at = asked_about("Qwzx Vrtl 9000")
+    next(t for t in at.text_area if t.key == "paste_0").set_value("Water, Glycerin, Panthenol, Dimethicone").run()
+    next(s for s in at.selectbox if s.key == "ptype_0").select("moisturizer").run()
+    next(b for b in at.button if b.key == "save_0").click().run()
+    assert any("brand" in e.value for e in at.error)
+    assert not (tmp_path / "user_added.csv").exists()
