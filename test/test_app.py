@@ -33,13 +33,14 @@ def test_pregnant_isotretinoin_shows_the_referral_and_no_products():
     assert not any("Cleanser" in m.value for m in at.markdown)
 
 
-def test_a_normal_profile_shows_both_routines_with_reasons():
+def test_a_normal_profile_lists_each_product_once_with_reasons():
     at = fresh_app()
     at.multiselect[1].set_value(["dry"])
     at.button[0].click().run()
     assert not at.exception
-    assert [s.value for s in at.subheader] == ["Morning", "Evening"]
-    assert sum("**Cleanser:**" in m.value for m in at.markdown) == 2  # morning and evening
+    assert [s.value for s in at.subheader] == ["Recommended products"]
+    for label in ("Cleanser", "Moisturizer", "Sunscreen"):
+        assert sum(f"**{label}:**" in m.value for m in at.markdown) == 1
     assert any(c.value.startswith("INCLUDED") for c in at.caption)
 
 

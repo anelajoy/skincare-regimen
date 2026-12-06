@@ -1,4 +1,4 @@
-"""Streamlit app: fill in a profile, get a safe AM/PM regimen with a reason for every choice.
+"""Streamlit app: fill in a profile, get a safe cleanser, moisturizer and sunscreen with a reason for every choice.
 
 Run from the project folder:
     .venv/bin/streamlit run app.py
@@ -118,15 +118,14 @@ def show_regimen(result: dict):
     if result["ignored_concerns"]:
         st.info("We did not recognize these concerns and ignored them: " + ", ".join(result["ignored_concerns"]))
 
-    for period, label in (("AM", "Morning"), ("PM", "Evening")):
-        st.subheader(label)
-        for slot in result["routine"][period]:
-            pick = result["picks"][slot]
-            st.markdown(f"**{SLOT_LABELS[slot]}:** {pick['product'] or 'no safe product found'}")
-            st.caption(pick["reason"] + ("; hand-curated product" if pick.get("curated") else ""))
-            if pick.get("alternatives"):
-                others = [a["product"] + (" (curated)" if a["curated"] else "") for a in pick["alternatives"]]
-                st.caption("Other safe options: " + "; ".join(others))
+    st.subheader("Recommended products")
+    for slot, label in SLOT_LABELS.items():
+        pick = result["picks"][slot]
+        st.markdown(f"**{label}:** {pick['product'] or 'no safe product found'}")
+        st.caption(pick["reason"] + ("; hand-curated product" if pick.get("curated") else ""))
+        if pick.get("alternatives"):
+            others = [a["product"] + (" (curated)" if a["curated"] else "") for a in pick["alternatives"]]
+            st.caption("Other safe options: " + "; ".join(others))
 
     if result["prescriptions"]:
         with st.expander("Notes for your prescriptions"):
