@@ -14,8 +14,10 @@ highest score. The score is a short sum you can read off the result:
             - 3 * (suspect flags)                  the product contains an ingredient we suspect (soft constraint)
             + 1 if sold in the US                  a ranking preference, not a rule
 
-The weights are drafts to tune. Ties are broken by the product code, so results never change
-between runs. Every pick and every slot with no pick carries a reason string.
+The weights are drafts to tune. Ties go to a hand-curated product first (the column "source"
+equals "curated", when the table has it), then to the lower product code, so results never change
+between runs. Besides the best product, each slot lists the next best safe ones as "alternatives"
+(up to ALTERNATIVES of them). Every pick and every slot with no pick carries a reason string.
 """
 import csv
 
@@ -33,6 +35,7 @@ LIKED_POINTS = 2
 LIKED_CAP = 3
 SUSPECT_PENALTY = 3
 US_BONUS = 1
+ALTERNATIVES = 2  # how many runners-up to list after the best product of a slot
 
 
 def load_concerns() -> dict:
@@ -69,6 +72,30 @@ def score_product(names, liked, irritants, suspects, us_sold) -> dict:
             "suspect_flags": suspects_found, "us_sold": bool(us_sold)}
 
 
+def check_product(ingredients_raw: str, profile: dict, extra_recognized=()) -> dict:
+    """Is ONE product (an ingredient list the person gave or we looked up) fine for this profile?
+    Same safety code as the regimen. Returns {gate, status, reasons, helpful, irritants}:
+    status is KEEP, EXCLUDE or UNPARSEABLE (None when the gate refers the person to a clinician),
+    helpful maps each concern the person has to the ingredients in the list that suit it."""
+    table = pd.DataFrame([{"code": "asked", "product_name": "", "brand": "", "product_type": "",
+                           "us_sold": False, "ingredients_raw": ingredients_raw}])
+    engine = run_engine(table, profile, extra_recognized=extra_recognized)
+    if engine["gate"]["action"] == "REFER":
+        return {"gate": engine["gate"], "status": None, "reasons": [], "helpful": {}, "irritants": []}
+    decision = engine["decisions"].iloc[0]
+    names = set(standard_names(ingredients_raw, load_synonyms()))
+    concerns = load_concerns()
+    helpful = {c: sorted(names & concerns[c]) for c in dict.fromkeys(x.lower() for x in profile.get("concerns", []))
+               if c in concerns}
+    return {"gate": engine["gate"], "status": decision["status"],
+            "reasons": [r for r in decision["reasons"].split(" | ") if r],
+            "helpful": helpful, "irritants": sorted(names & irritant_names())}
+
+
+def _label(row) -> str:
+    return f"{row['brand']} {row['product_name']}".strip()
+
+
 def _reason(slot, parts, n_candidates) -> str:
     bits = [f"best of {n_candidates} safe {slot}s, score {parts['score']}"]
     if parts["liked"]:
@@ -101,6 +128,7 @@ def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff:
 
     decisions = engine["decisions"]
     raw = products.set_index("code")["ingredients_raw"]
+    curated = set(products.loc[products["source"] == "curated", "code"]) if "source" in products else set()
     picks = {}
     for slot in SLOTS:
         safe = decisions[(decisions["product_type"] == slot) & (decisions["status"] == "KEEP")]
@@ -115,11 +143,14 @@ def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff:
         for row in safe.to_dict("records"):
             parts = score_product(standard_names(raw[row["code"]], synonyms), liked, irritants,
                                   suspects, row["us_sold"])
-            scored.append((-parts["score"], row["code"], row, parts))
-        scored.sort(key=lambda s: (s[0], s[1]))
-        _, _, best, parts = scored[0]
-        picks[slot] = {"product": f"{best['brand']} {best['product_name']}".strip(), "code": best["code"],
-                       "parts": parts, "reason": _reason(slot, parts, len(scored))}
+            scored.append((-parts["score"], row["code"] not in curated, row["code"], row, parts))
+        scored.sort(key=lambda s: s[:3])  # best score, then curated first, then the lower code
+        _, _, _, best, parts = scored[0]
+        picks[slot] = {"product": _label(best), "code": best["code"], "curated": best["code"] in curated,
+                       "parts": parts, "reason": _reason(slot, parts, len(scored)),
+                       "alternatives": [{"product": _label(row), "code": row["code"], "score": p["score"],
+                                         "curated": row["code"] in curated}
+                                        for _, _, _, row, p in scored[1:1 + ALTERNATIVES]]}
     return {"gate": gate, "picks": picks, "routine": {k: list(v) for k, v in ROUTINE.items()},
             "prescriptions": prescription_notes(profile), "ignored_concerns": ignored,
             "decisions": decisions}
