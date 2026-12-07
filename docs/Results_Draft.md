@@ -19,10 +19,11 @@ The preliminary pool in the spec had 1,484 products and 280 US-tagged (18.9%). C
 mainly for cleansers and moisturizers. Sunscreens are still thin (61 US products).
 
 **Parsing coverage.** The unknown-ingredient screen sends a product to UNPARSEABLE when more than 20% of its
-ingredient names are unrecognized, and such products are never recommended. With the stand-in vocabulary (the
-1,000 most common ingredient names) 909 of 1,574 products (57.8%) can be recommended and 665 (42.2%) cannot.
-**[CHECK]** The canonical ingredient list is not built yet. This coverage figure will change when it is, so
-say in the report that it is a stand-in.
+ingredient names are unrecognized, and such products are never recommended. The recognized names are the EU glossary of common
+ingredient names (Decision (EU) 2022/677, 29,775 names after cleaning), the 1,000 most common names in our data,
+and the synonym file. With that vocabulary 1,061 of 1,574 products (67.4%) can be recommended and 513 (32.6%)
+cannot. For comparison, the glossary alone gives 951 (60.4%) and the earlier stand-in (top 1,000 names only) gave
+909 (57.8%). Most of the remaining 513 have names that are translated, misspelled or descriptive, not official names.
 
 ## 2. Safety (RQ2)
 
@@ -34,15 +35,22 @@ implementation in `regimen/safety/audit.py`) re-reads the raw ingredient text an
 
 |                                                             | 20% cutoff                 | 30% cutoff                 |
 |-------------------------------------------------------------|----------------------------|----------------------------|
-| Kept product decisions checked by the audit                 | 459,931                    | 565,159                    |
+| Kept product decisions checked by the audit                 | 525,228                    | 586,148                    |
 | **Hard violations** (a kept product contains a banned name) | **0**                      | **0**                      |
 | **Gate violations** (a case that must be referred was not)  | **0**                      | **0**                      |
-| Limit cases (audit disagrees on a "first n positions" rule) | 0                          | 0                          |
-| Excluded products the audit also finds a banned name in     | 400,875 of 403,693 (99.3%) | 468,307 of 472,613 (99.1%) |
+| Limit cases (audit disagrees on a "first n positions" rule) | 192 (one product)         | 192 (one product)         |
+| Excluded products the audit also finds a banned name in     | 467,029 of 470,079 (99.3%) | 505,625 of 509,437 (99.3%) |
 
 Of the 400 random profiles, 67 were referred without a regimen. All 40 unknown-drug profiles were referred.
-The remaining exclusions (about 0.7 to 0.9%) are the cost of the fuzzy and keyword rules: products excluded
-where the audit finds no banned name. They are cautious, not unsafe.
+The remaining exclusions (about 0.7%) are the cost of the fuzzy and keyword rules: products excluded
+where the audit finds no banned name. They are cautious, not unsafe. Banned terms with a position limit (such as
+silica) apply that limit to lookalike names too, so "silica dimethyl silylate" deep in a list does not trigger the
+silica rule. Before that change the share was about 1.9%.
+
+All 192 limit cases are one product (code 302994113002) in profiles that have a scrub rule. Silica is its 11th
+ingredient, so the engine correctly keeps it under the first-10 rule. The audit's cruder count puts it at 10th
+because the label has no comma between the last active ingredient and "Inactive ingredients:". These are reported
+as limit cases, not hard violations; there are no hard violations.
 
 **What the result does and does not show.**
 - It shows the engine never keeps a product that the audit finds a banned name in, including under synonyms,
@@ -51,12 +59,13 @@ where the audit finds no banned name. They are cautious, not unsafe.
   engine's matching logic. It cannot catch a wrong or missing entry in those files, such as an ingredient
   missing from a category. **[CHECK]** State this limit in the report.
 - The guarantee covers products whose lists parsed (spec, "Scope of the safety guarantee"), measured here with
-  the stand-in vocabulary.
+  the glossary-based vocabulary.
 - One early run reported 8 gate violations. They came from the evaluation's own expected-referral rule, which
   predated the rule that breastfeeding with isotretinoin is referred. After the evaluation was updated to match
   the gate, the count was 0. You may want to mention this as an example of the two sides being checked against
   each other.
-- The numbers in the table are from the run after tazarotene was added to the rules and referred in pregnancy.
+- The numbers in the table are from the run after tazarotene was added, the canonical (EU glossary) vocabulary
+  was used, and the scrub, exfoliant and drying-alcohol rows were extended with position limits.
   Adding a prescription changes which random profiles are drawn (more referrals, and different product counts),
   so the figures moved slightly from the earlier run (for example 42 referred before, 67 now). Hard and gate
   violations were 0 in both. The gate now refers tazarotene for pregnant-like answers because its label says it is
@@ -207,17 +216,17 @@ how the method behaves under the assumptions of the generator, not how it perfor
 
 ## 5. Regimen generator (demonstration, not a measured result)
 
-On the final pool with the stand-in vocabulary and no restrictions, 316 cleansers, 222 moisturizers and 371
-sunscreens are eligible. Restricting to US-sold products leaves 129 cleansers, 45 moisturizers and 29
+On the final pool with the glossary-based vocabulary and no restrictions, 395 cleansers, 266 moisturizers and 400
+sunscreens are eligible. Restricting to US-sold products leaves 176 cleansers, 61 moisturizers and 39
 sunscreens. For a profile on tretinoin who wants to avoid fragrance and limonene, with acne as the concern and
-US-only on, the engine excludes 227 cleansers, 180 moisturizers and 258 sunscreens, and still finds a pick for
-each slot. **[CHECK]** The scoring weights (liked ingredient +2 capped at 3, irritant -1, suspected allergen -3,
+US-only on, the engine excludes 298 cleansers, 200 moisturizers and 286 sunscreens, and still finds a pick for
+each slot (44, 35 and 16 safe US-sold products remain). **[CHECK]** The scoring weights (liked ingredient +2 capped at 3,
+irritant -1, suspected allergen -3,
 US +1) are draft values. Say they are untuned, and that the concern-to-ingredient list is unverified.
 
 ## 6. Limitations to state in the report
 
 - The safety audit shares knowledge files with the engine, so it cannot find a wrong entry in them.
-- The ingredient recognition uses a stand-in vocabulary until the canonical list is added.
 - The parser was scored on 18 held-out cases, which is a small sample, and its labels were drafted with Claude's help.
 - Inference results are synthetic only, and the scorer depends on the known-allergen prior.
 - Spironolactone's row rests on a 2017 retrospective study, not a drug label. Several older labels were used
