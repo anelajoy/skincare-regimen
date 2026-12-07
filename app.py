@@ -37,12 +37,12 @@ from regimen.inference.discovery import (
 )
 from regimen.inference.scorer import known_allergens, rank_suspects
 from regimen.llm.parser import parse_profile
-from regimen.safety.knowledge import load_members, load_rules
+from regimen.safety.knowledge import load_canonical_names, load_members, load_rules
 
 ROOT = Path(__file__).resolve().parent
 PRODUCT_FILES = [ROOT / "data/processed/products_all.parquet", ROOT / "data/processed/products_raw.parquet"]
 FREQUENCY_FILE = ROOT / "regimen/data/ingredient_frequency.csv"
-DEMO_VOCABULARY_SIZE = 1000  # stand-in until the canonical ingredient list exists
+COMMON_NAMES = 1000  # the most common names in our data also count: labels often use informal spellings
 MAX_HISTORY_PRODUCTS = 6     # per list, so the page stays short
 
 PREGNANCY_CHOICES = {  # label shown -> code the gate understands
@@ -64,10 +64,10 @@ def load_products() -> pd.DataFrame:
 
 @st.cache_data
 def demo_vocabulary() -> list:
-    """The most common ingredient names plus every name in the curated products, treated as
-    'recognized' by the unknown-ingredient screen."""
-    common = list(pd.read_csv(FREQUENCY_FILE)["ingredient"].head(DEMO_VOCABULARY_SIZE))
-    return common + curated_names(load_products())
+    """Every name the unknown-ingredient screen treats as recognized: the EU glossary of official
+    names, the most common names in our data, and every name in the curated products."""
+    common = list(pd.read_csv(FREQUENCY_FILE)["ingredient"].head(COMMON_NAMES))
+    return load_canonical_names() + common + curated_names(load_products())
 
 
 @st.cache_resource
@@ -394,8 +394,8 @@ def main():
         unknown_prescription_notice(st.session_state["unknown"])
 
     st.divider()
-    st.caption("Demo note: the screen for unknown ingredients treats the 1,000 most common ingredient names, "
-               "plus every name in the curated products, as recognized, until the canonical ingredient list is added.")
+    st.caption("Demo note: the screen for unknown ingredients treats the EU glossary of ingredient names, the 1,000 "
+               "most common names in our data and every name in the curated products as recognized.")
 
 
 main()

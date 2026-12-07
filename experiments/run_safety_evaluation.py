@@ -36,7 +36,7 @@ PREGNANT_LIKE = {"pregnant", "unsure", "trying_to_conceive", "prefer_not_to_say"
 REFER_ISOTRETINOIN = PREGNANT_LIKE | {"breastfeeding"}  # the isotretinoin label says nursing mothers should not take it
 REFER_TAZAROTENE = PREGNANT_LIKE  # the Avage label says the cream is contraindicated in pregnancy
 SCENARIOS = {"cutoff 20%": 0.20, "cutoff 30%": 0.30}  # the share of unrecognized names allowed
-PROXY_TOP = 1000  # stand-in for the canonical list: the 1000 most common names count as recognized
+COMMON_NAMES = 1000  # recognized names = the EU glossary + the 1000 most common names (same as the app)
 COUNTS = {"random": 400, "synonym": 150, "typo": 150, "category": 150, "prescription": 150, "unknown_drug": 40}
 
 # ---- worker processes -------------------------------------------------------------------------
@@ -48,8 +48,10 @@ def init_worker():
     from regimen.safety.audit import Audit
     products = pd.read_parquet(PRODUCTS)
     freq = pd.read_csv(ROOT / "regimen/data/ingredient_frequency.csv")
+    from regimen.safety.knowledge import load_canonical_names
+    names = load_canonical_names() + list(freq["ingredient"].head(COMMON_NAMES))
     _state.update(products=products, raw=dict(zip(products["code"], products["ingredients_raw"])),
-                  extra={clean_name(n) for n in freq["ingredient"].head(PROXY_TOP)}, audit=Audit())
+                  extra={clean_name(n) for n in names}, audit=Audit())
 
 
 def evaluate(task):
