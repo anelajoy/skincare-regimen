@@ -72,3 +72,9 @@ def test_missing_or_invalid_answer_raises():
         check_gate({"prescriptions": ["tretinoin"]})
     with pytest.raises(ValueError):
         gate("maybe", "tretinoin")
+
+
+def test_retinol_gets_no_pregnancy_or_breastfeeding_flag():
+    assert gate("pregnant", "retinol")["action"] == "PROCEED"
+    assert gate("breastfeeding", "retinol")["action"] == "PROCEED"
+    assert gate("pregnant", "tretinoin")["action"] == "FLAG"  # other retinoids are unchanged

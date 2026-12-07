@@ -28,6 +28,8 @@ RANK = {"PROCEED": 0, "FLAG": 1, "REFER": 2}  # the strongest action wins
 REFER_IF_PREGNANT = {"tazarotene"}
 # Not retinoids. Tacrolimus and triamcinolone labels say to use them in pregnancy only if the benefit justifies
 # the risk; spironolactone is Pregnancy Category C (feminization of male fetuses in animal studies)
+# Retinol is over the counter and no source was found for a pregnancy rule, so it gets no pregnancy flag.
+NO_PREGNANCY_FLAG = {"retinol"}
 REVIEW_IF_PREGNANT_OR_NURSING = {"tacrolimus", "triamcinolone acetonide", "spironolactone"}
 
 MESSAGES = {  # DRAFT wording: review before showing to users
@@ -47,7 +49,7 @@ def check_gate(profile: dict) -> dict:
 
     rules = load_rules()
     retinoids = set(load_members("ingredient_classes.csv", "class")["retinoids"])
-    prescribed_retinoids = lambda d: d in rules and d in retinoids
+    prescribed_retinoids = lambda d: d in rules and d in retinoids and d not in NO_PREGNANCY_FLAG
 
     action, reasons = "PROCEED", []
 

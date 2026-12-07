@@ -4,7 +4,7 @@ A prescription-aware skincare recommender that recommends a safe daily cleanser,
 
 Not medical advice.
 
-**Safety rule:** allergens and prescription conflicts are decided in code only. The LLM only reads the user's description (and can later reword reason codes). It never chooses ingredients or makes a safety decision.
+**Safety rule:** allergens and prescription conflicts are decided in code only. The LLM only reads the user's description and rewords reason codes into plain language (display only, checked in code, with the original code shown beside it). It never chooses ingredients or makes a safety decision.
 
 ## Setup
 

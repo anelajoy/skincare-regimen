@@ -35,19 +35,19 @@ implementation in `regimen/safety/audit.py`) re-reads the raw ingredient text an
 
 |                                                             | 20% cutoff                 | 30% cutoff                 |
 |-------------------------------------------------------------|----------------------------|----------------------------|
-| Kept product decisions checked by the audit                 | 525,228                    | 586,148                    |
+| Kept product decisions checked by the audit                 | 528,598                    | 589,053                    |
 | **Hard violations** (a kept product contains a banned name) | **0**                      | **0**                      |
 | **Gate violations** (a case that must be referred was not)  | **0**                      | **0**                      |
-| Limit cases (audit disagrees on a "first n positions" rule) | 192 (one product)         | 192 (one product)         |
-| Excluded products the audit also finds a banned name in     | 467,029 of 470,079 (99.3%) | 505,625 of 509,437 (99.3%) |
+| Limit cases (audit disagrees on a "first n positions" rule) | 190 (one product)         | 190 (one product)         |
+| Excluded products the audit also finds a banned name in     | 464,610 of 467,639 (99.4%) | 502,760 of 506,532 (99.3%) |
 
 Of the 400 random profiles, 67 were referred without a regimen. All 40 unknown-drug profiles were referred.
-The remaining exclusions (about 0.7%) are the cost of the fuzzy and keyword rules: products excluded
+The remaining exclusions (about 0.6 to 0.7%) are the cost of the fuzzy and keyword rules: products excluded
 where the audit finds no banned name. They are cautious, not unsafe. Banned terms with a position limit (such as
 silica) apply that limit to lookalike names too, so "silica dimethyl silylate" deep in a list does not trigger the
 silica rule. Before that change the share was about 1.9%.
 
-All 192 limit cases are one product (code 302994113002) in profiles that have a scrub rule. Silica is its 11th
+All 190 limit cases (per cutoff) are one product (code 302994113002) in profiles that have a scrub rule. Silica is its 11th
 ingredient, so the engine correctly keeps it under the first-10 rule. The audit's cruder count puts it at 10th
 because the label has no comma between the last active ingredient and "Inactive ingredients:". These are reported
 as limit cases, not hard violations; there are no hard violations.
@@ -66,6 +66,10 @@ as limit cases, not hard violations; there are no hard violations.
   each other.
 - The numbers in the table are from the run after tazarotene was added, the canonical (EU glossary) vocabulary
   was used, and the scrub, exfoliant and drying-alcohol rows were extended with position limits.
+  They were re-run after the knowledge rows were verified (astringent alcohols limited to the official list, witch
+  hazel water removed, topical antibiotic class settled, perlite limited to the first 10 positions, retinol no longer
+  flagged in pregnancy, benzoyl peroxide kept out of adapalene's conflicts). Hard and gate violations stayed at 0.
+  The limit cases fell from 192 to 190 and the audit-confirmed share is unchanged at about 99.3 to 99.4%.
   Adding a prescription changes which random profiles are drawn (more referrals, and different product counts),
   so the figures moved slightly from the earlier run (for example 42 referred before, 67 now). Hard and gate
   violations were 0 in both. The gate now refers tazarotene for pregnant-like answers because its label says it is
