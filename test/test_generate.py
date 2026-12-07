@@ -141,3 +141,22 @@ def test_check_product_lists_the_suspects_the_person_is_watching():
     r = check_product("aqua, glycerin, parfum, dimethicone", PROFILE, extra_recognized=NAMES, suspects=["parfum", "zinc"])
     assert r["suspects_found"] == ["parfum"] and r["status"] == "KEEP"  # a watched ingredient flags, it does not exclude
     assert check_product("aqua, glycerin", PROFILE, extra_recognized=NAMES)["suspects_found"] == []
+
+
+def test_a_pinned_product_fills_its_slot_and_the_safe_products_become_alternatives():
+    r = run(full_set(), pinned={"moisturizer": "Mine Cream"})
+    pick = r["picks"]["moisturizer"]
+    assert pick["product"] == "Mine Cream" and pick["reason"].startswith("YOUR_PRODUCT")
+    assert [a["code"] for a in pick["alternatives"]] == [2]
+    assert r["picks"]["cleanser"]["code"] == 1 and r["picks"]["sunscreen"]["code"] == 3  # the other slots are unchanged
+
+
+def test_a_pinned_product_still_fills_a_slot_that_has_no_safe_product():
+    r = run([p for p in full_set() if p["product_type"] != "sunscreen"], pinned={"sunscreen": "Mine SPF"})
+    assert r["picks"]["sunscreen"]["product"] == "Mine SPF" and r["picks"]["sunscreen"]["alternatives"] == []
+
+
+def test_a_referral_ignores_pinned_products():
+    r = run(full_set(), profile={"pregnancy_status": "pregnant", "prescriptions": ["isotretinoin"]},
+            pinned={"moisturizer": "Mine Cream"})
+    assert r["picks"] is None
