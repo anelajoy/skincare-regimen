@@ -72,16 +72,17 @@ def score_product(names, liked, irritants, suspects, us_sold) -> dict:
             "suspect_flags": suspects_found, "us_sold": bool(us_sold)}
 
 
-def check_product(ingredients_raw: str, profile: dict, extra_recognized=()) -> dict:
+def check_product(ingredients_raw: str, profile: dict, extra_recognized=(), suspects=()) -> dict:
     """Is ONE product (an ingredient list the person gave or we looked up) fine for this profile?
-    Same safety code as the regimen. Returns {gate, status, reasons, helpful, irritants}:
+    Same safety code as the regimen. Returns {gate, status, reasons, helpful, irritants, suspects_found}:
     status is KEEP, EXCLUDE or UNPARSEABLE (None when the gate refers the person to a clinician),
     helpful maps each concern the person has to the ingredients in the list that suit it."""
     table = pd.DataFrame([{"code": "asked", "product_name": "", "brand": "", "product_type": "",
                            "us_sold": False, "ingredients_raw": ingredients_raw}])
     engine = run_engine(table, profile, extra_recognized=extra_recognized)
     if engine["gate"]["action"] == "REFER":
-        return {"gate": engine["gate"], "status": None, "reasons": [], "helpful": {}, "irritants": []}
+        return {"gate": engine["gate"], "status": None, "reasons": [], "helpful": {}, "irritants": [],
+                "suspects_found": []}
     decision = engine["decisions"].iloc[0]
     names = set(standard_names(ingredients_raw, load_synonyms()))
     concerns = load_concerns()
@@ -89,7 +90,8 @@ def check_product(ingredients_raw: str, profile: dict, extra_recognized=()) -> d
                if c in concerns}
     return {"gate": engine["gate"], "status": decision["status"],
             "reasons": [r for r in decision["reasons"].split(" | ") if r],
-            "helpful": helpful, "irritants": sorted(names & irritant_names())}
+            "helpful": helpful, "irritants": sorted(names & irritant_names()),
+            "suspects_found": sorted(names & set(suspects))}
 
 
 def _label(row) -> str:

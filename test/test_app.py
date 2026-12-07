@@ -217,3 +217,71 @@ def test_known_prescriptions_are_not_logged():
     at.multiselect[0].set_value(["tretinoin"])
     press(at, "Build my regimen")
     assert load_requests() == []
+
+
+def with_history(worked=None, reacted=None):
+    """The app after the form is answered ('Not pregnant'), with the two history boxes filled in."""
+    import streamlit as st
+    st.cache_resource.clear()
+    at = fresh_app()
+    at.selectbox[0].set_value("Not pregnant")
+    if worked:
+        next(t for t in at.text_area if t.key == "h_worked").set_value(worked)
+    if reacted:
+        next(t for t in at.text_area if t.key == "h_reacted").set_value(reacted)
+    return at.run()
+
+
+def paste(at, key, text):
+    return next(t for t in at.text_area if t.key == key).set_value(text).run()
+
+
+def two_products_with_a_fragrance_culprit():
+    at = with_history("Qwzx Calm Gel", "Qwzx Scented Gel")
+    at = paste(at, "paste_tolerated_0", "aqua, glycerin, dimethicone, panthenol")
+    return paste(at, "paste_reacted_0", "aqua, parfum, glycerin, dimethicone")
+
+
+def test_a_reacted_product_ranks_its_ingredients_and_lists_a_patch_test_order():
+    at = two_products_with_a_fragrance_culprit()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "Patch-test these first" in text and "parfum" in text
+    assert next(r for r in at.radio if r.key == "suspect_parfum").value == "Watch"  # soft constraint by default
+
+
+def test_only_tolerated_products_give_no_suspects():
+    at = paste(with_history("Qwzx Calm Gel"), "paste_tolerated_0", "aqua, glycerin, dimethicone, panthenol")
+    assert not any("Patch-test" in m.value for m in at.markdown)
+    assert not at.radio
+
+
+def test_a_confirmed_suspect_becomes_a_hard_constraint_in_the_regimen():
+    import pandas as pd
+    at = two_products_with_a_fragrance_culprit()
+    next(r for r in at.radio if r.key == "suspect_parfum").set_value("Avoid for good").run()
+    at = press(at, "Build my regimen")
+    assert not at.exception
+    products = pd.read_parquet("data/processed/products_all.parquet").set_index("code")
+    picks = at.session_state["result"]["picks"]
+    for slot in ("cleanser", "moisturizer", "sunscreen"):
+        assert "parfum" not in products.loc[picks[slot]["code"], "ingredients_raw"].lower()
+    decisions = at.session_state["result"]["decisions"]
+    fragrance_kept = decisions[decisions.status == "KEEP"].code.map(products.ingredients_raw).str.lower().str.contains("parfum")
+    assert not fragrance_kept.any()  # nothing with parfum survives, not only the picks
+
+
+def test_a_dismissed_suspect_is_not_avoided():
+    at = two_products_with_a_fragrance_culprit()
+    next(r for r in at.radio if r.key == "suspect_parfum").set_value("Dismiss").run()
+    at = press(at, "Build my regimen")
+    decisions = at.session_state["result"]["decisions"]
+    assert (decisions.status == "KEEP").sum() > 0 and not at.exception
+
+
+def test_a_retinoid_user_is_reminded_that_burning_can_be_irritation_not_allergy():
+    at = with_history(reacted="Qwzx Scented Gel")
+    at.multiselect[0].set_value(["tretinoin"]).run()
+    at = paste(at, "paste_reacted_0", "aqua, parfum, glycerin, dimethicone")
+    next(s for s in at.selectbox if s.key == "symptom_0").select("burning or stinging").run()
+    assert any("retinoid" in c.value and "irritation" in c.value for c in at.caption)

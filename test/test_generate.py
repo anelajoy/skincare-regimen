@@ -135,3 +135,9 @@ def test_check_product_excludes_a_list_with_an_avoided_ingredient():
 def test_check_product_gives_no_verdict_when_the_gate_refers():
     r = check_product("aqua", {"pregnancy_status": "pregnant", "prescriptions": ["isotretinoin"]}, extra_recognized=NAMES)
     assert r["status"] is None and r["gate"]["action"] == "REFER"
+
+
+def test_check_product_lists_the_suspects_the_person_is_watching():
+    r = check_product("aqua, glycerin, parfum, dimethicone", PROFILE, extra_recognized=NAMES, suspects=["parfum", "zinc"])
+    assert r["suspects_found"] == ["parfum"] and r["status"] == "KEEP"  # a watched ingredient flags, it does not exclude
+    assert check_product("aqua, glycerin", PROFILE, extra_recognized=NAMES)["suspects_found"] == []
