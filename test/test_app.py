@@ -43,7 +43,7 @@ def press(at, label):
 def test_the_page_loads_with_the_description_box_and_the_form_together():
     at = fresh_app()
     assert not at.exception
-    assert at.title[0].value == "Allergen-Aware Skincare Regimen Builder"
+    assert at.title[0].value == "Skincare Regimen Builder"
     assert [b.label for b in at.button] == ["Read my description", "Build my regimen"]
     assert at.selectbox[0].value is None  # no pregnancy answer is assumed
 
@@ -57,10 +57,11 @@ def test_building_without_a_pregnancy_answer_asks_for_it():
 def test_pregnant_isotretinoin_shows_the_referral_and_no_products():
     at = fresh_app()
     at.selectbox[0].set_value("Pregnant")
-    at.multiselect[0].set_value(["isotretinoin"])
-    at = press(at, "Build my regimen")
+    at.multiselect[0].set_value(["isotretinoin"]).run()
     assert not at.exception
     assert len(at.error) == 1 and "clinician" in at.error[0].value
+    assert any("isotretinoin" in m.value for m in at.markdown)  # the reason is shown with it
+    assert "Build my regimen" not in [b.label for b in at.button]  # no regimen for a referral
     assert not any("Cleanser" in m.value for m in at.markdown)
 
 
@@ -79,8 +80,7 @@ def test_a_normal_profile_lists_each_product_once_with_reasons():
 def test_an_unknown_prescription_is_sent_to_a_clinician():
     at = fresh_app()
     at.selectbox[0].set_value("Not pregnant")
-    at.text_input[0].set_value("metformin")
-    at = press(at, "Build my regimen")
+    at.text_input[0].set_value("metformin").run()
     assert len(at.error) == 1
 
 
@@ -132,6 +132,25 @@ def asked_about(product_text, pregnancy="not_pregnant", **profile_fields):
     return at.run()
 
 
+def paste_and_check(at, text, key="0"):
+    """Paste an ingredient list for the product asked about, then press 'Check this list' (nothing is checked before)."""
+    next(t for t in at.text_area if t.key == f"paste_{key}").set_value(text).run()
+    return next(b for b in at.button if b.key == f"check_{key}").click().run()
+
+
+def test_a_pasted_list_is_not_checked_until_check_this_list_is_pressed():
+    at = asked_about("Totally Made Up Cream 9000")
+    box = lambda: next(t for t in at.text_area if t.key == "paste_0")
+    at = box().set_value("aqua, glycerin, dimethicone").run()
+    assert len(at.success) == 0 and len(at.error) == 0
+    assert any("Check this list" in c.value for c in at.caption)
+    at = next(b for b in at.button if b.key == "check_0").click().run()
+    assert len(at.success) == 1
+    assert "Build my regimen" in [b.label for b in at.button]  # still on the same page, ready for the regimen
+    at = box().set_value("aqua, glycerin, panthenol").run()
+    assert len(at.success) == 0  # an edited list has to be checked again
+
+
 def test_a_product_we_have_is_found_and_checked():
     at = asked_about("Dr Althea 147 barrier cream")
     assert not at.exception
@@ -151,15 +170,14 @@ def test_similar_products_wait_for_a_choice_before_asking_for_a_list():
 def test_an_unknown_product_asks_for_the_ingredient_list_then_checks_it():
     at = asked_about("Totally Made Up Cream 9000")
     assert any("paste its ingredient list" in i.value for i in at.info)
-    box = next(t for t in at.text_area if t.key == "paste_0")
-    box.set_value("aqua, glycerin, panthenol, dimethicone").run()
+    paste_and_check(at, "aqua, glycerin, panthenol, dimethicone")
     assert not at.exception
     assert len(at.success) == 1 and any("dry" in m.value for m in at.markdown)
 
 
 def test_a_pasted_list_with_an_avoided_ingredient_is_not_recommended():
     at = asked_about("Totally Made Up Cream 9000", avoid_ingredients=["glycerin"])
-    next(t for t in at.text_area if t.key == "paste_0").set_value("aqua, glycerin, dimethicone").run()
+    paste_and_check(at, "aqua, glycerin, dimethicone")
     assert not at.exception
     assert len(at.error) == 1 and "glycerin" in at.error[0].value
 
@@ -168,8 +186,7 @@ def test_a_pasted_product_can_be_saved_and_is_then_found_but_never_picked(tmp_pa
     from regimen.data import user_products
     monkeypatch.setattr(user_products, "PATH", tmp_path / "user_added.csv")
     at = asked_about("Qwzx Vrtl 9000")
-    next(t for t in at.text_area if t.key == "paste_0").set_value(
-        "Ingredients: Water, Glycerin, Panthenol, Dimethicone. Warnings: external use.").run()
+    paste_and_check(at, "Ingredients: Water, Glycerin, Panthenol, Dimethicone. Warnings: external use.")
     assert any("Ingredients we read: Ingredients: Water, Glycerin, Panthenol, Dimethicone" in c.value for c in at.caption)
     next(t for t in at.text_input if t.key == "brand_0").set_value("Zorblax").run()
     next(s for s in at.selectbox if s.key == "ptype_0").select("moisturizer").run()
@@ -185,7 +202,7 @@ def test_saving_without_a_brand_shows_an_error_and_writes_nothing(tmp_path, monk
     from regimen.data import user_products
     monkeypatch.setattr(user_products, "PATH", tmp_path / "user_added.csv")
     at = asked_about("Qwzx Vrtl 9000")
-    next(t for t in at.text_area if t.key == "paste_0").set_value("Water, Glycerin, Panthenol, Dimethicone").run()
+    paste_and_check(at, "Water, Glycerin, Panthenol, Dimethicone")
     next(s for s in at.selectbox if s.key == "ptype_0").select("moisturizer").run()
     next(b for b in at.button if b.key == "save_0").click().run()
     assert any("brand" in e.value for e in at.error)
@@ -196,8 +213,7 @@ def test_an_unknown_prescription_is_logged_explained_and_can_ask_for_an_email(tm
     from regimen.data.unknown_prescriptions import load_requests
     at = fresh_app()
     at.selectbox[0].set_value("Not pregnant")
-    at.text_input[0].set_value("metformin")
-    at = press(at, "Build my regimen")
+    at.text_input[0].set_value("metformin").run()
     assert not at.exception
     assert len(at.error) == 1  # the clinician referral stays
     assert any("do not have metformin in our rules yet" in i.value for i in at.info)
@@ -264,10 +280,10 @@ def test_a_confirmed_suspect_becomes_a_hard_constraint_in_the_regimen():
     at = press(at, "Build my regimen")
     assert not at.exception
     products = pd.read_parquet("data/processed/products_all.parquet").set_index("code")
-    picks = at.session_state["result"]["picks"]
+    picks = at.session_state["plan"]["result"]["picks"]
     for slot in ("cleanser", "moisturizer", "sunscreen"):
         assert "parfum" not in products.loc[picks[slot]["code"], "ingredients_raw"].lower()
-    decisions = at.session_state["result"]["decisions"]
+    decisions = at.session_state["plan"]["result"]["decisions"]
     fragrance_kept = decisions[decisions.status == "KEEP"].code.map(products.ingredients_raw).str.lower().str.contains("parfum")
     assert not fragrance_kept.any()  # nothing with parfum survives, not only the picks
 
@@ -276,7 +292,7 @@ def test_a_dismissed_suspect_is_not_avoided():
     at = two_products_with_a_fragrance_culprit()
     next(r for r in at.radio if r.key == "suspect_parfum").set_value("Dismiss").run()
     at = press(at, "Build my regimen")
-    decisions = at.session_state["result"]["decisions"]
+    decisions = at.session_state["plan"]["result"]["decisions"]
     assert (decisions.status == "KEEP").sum() > 0 and not at.exception
 
 
@@ -288,10 +304,36 @@ def test_a_retinoid_user_is_reminded_that_burning_can_be_irritation_not_allergy(
     assert any("retinoid" in c.value and "irritation" in c.value for c in at.caption)
 
 
-def test_a_referral_on_the_product_check_says_why():
+def test_a_referral_says_why_on_the_details_page_and_asks_no_product_questions():
     at = asked_about("Totally Made Up Cream 9000", pregnancy="pregnant", prescriptions=["isotretinoin"])
-    next(t for t in at.text_area if t.key == "paste_0").set_value("aqua, glycerin, dimethicone").run()
-    texts = [m.value for m in at.markdown]
     assert not at.exception
     assert len(at.error) == 1 and "clinician" in at.error[0].value
-    assert any("isotretinoin" in t for t in texts)
+    assert any("isotretinoin" in m.value for m in at.markdown)
+    assert not any(t.key == "paste_0" for t in at.text_area)
+
+
+def test_the_details_page_has_two_tabs_and_the_regimen_opens_on_its_own_page_with_back():
+    at = asked_about("Totally Made Up Cream 9000", concerns=["dry"])
+    assert [t.label for t in at.tabs] == ["Describe yourself", "What you may react to"]
+    paste_and_check(at, "aqua, glycerin, dimethicone")
+    assert len(at.success) == 1
+    next(s for s in at.selectbox if s.key == "slot_0").select("moisturizer").run()
+    at = press(at, "Build my regimen")
+    assert not at.exception
+    assert not at.tabs  # the details page is gone
+    assert any(m.value.startswith("**Moisturizer:** Totally Made Up Cream 9000") for m in at.markdown)
+    assert any(c.value.startswith("YOUR_PRODUCT") for c in at.caption)
+    assert sum("**Cleanser:**" in m.value for m in at.markdown) == 1
+    at = press(at, "Back")
+    assert [t.label for t in at.tabs] == ["Describe yourself", "What you may react to"]
+    assert next(t for t in at.text_area if t.key == "paste_0").value == "aqua, glycerin, dimethicone"  # kept
+
+
+def test_a_flagged_product_is_left_out_with_its_reason_but_the_regimen_is_still_built():
+    at = asked_about("Totally Made Up Cream 9000", avoid_ingredients=["glycerin"])
+    paste_and_check(at, "aqua, glycerin, dimethicone")
+    at = press(at, "Build my regimen")
+    assert not at.exception
+    assert any("Totally Made Up Cream 9000 was left out" in w.value and "glycerin" in w.value for w in at.warning)
+    assert not any("Totally Made Up Cream 9000" in m.value and m.value.startswith("**") for m in at.markdown)
+    assert sum("**Cleanser:**" in m.value for m in at.markdown) == 1

@@ -25,7 +25,7 @@ from regimen.data.user_products import (
     list_from_label_text,
     load_user_products,
 )
-from regimen.generate import check_product, generate_regimen, load_concerns
+from regimen.generate import SLOTS, check_product, generate_regimen, load_concerns
 from regimen.inference.discovery import (
     SUSPECTS_SHOWN,
     SYMPTOMS,
@@ -38,6 +38,7 @@ from regimen.inference.discovery import (
 from regimen.inference.scorer import known_allergens, rank_suspects
 from regimen.llm.explain import rewrite_reasons
 from regimen.llm.parser import parse_profile
+from regimen.safety.gate import check_gate
 from regimen.safety.knowledge import load_canonical_names, load_members, load_rules
 
 ROOT = Path(__file__).resolve().parent
@@ -55,6 +56,9 @@ PREGNANCY_CHOICES = {  # label shown -> code the gate understands
     "Prefer not to say": "prefer_not_to_say",
 }
 SLOT_LABELS = {"cleanser": "Cleanser", "moisturizer": "Moisturizer", "sunscreen": "Sunscreen"}
+# Streamlit forgets a widget's answer when the widget is not on the page for a run (for example while the
+# regimen page is shown), so the answers on the details page are copied aside and put back on Back.
+KEPT_KEYS = ("d_", "f_", "h_", "suspect_", "symptom_", "timing_", "pick_", "paste_", "brand_", "pname_", "ptype_", "slot_")
 
 
 @st.cache_data
@@ -152,7 +156,8 @@ def offer_to_save(i: int, name: str, text: str):
                 "added by a user and not verified, and only used to answer questions like this one. "
                 "It is never used for the regimen picks.")
     brand = st.text_input("Brand", key=f"brand_{i}")
-    product_name = st.text_input("Product name", value=name, key=f"pname_{i}")
+    st.session_state.setdefault(f"pname_{i}", name)  # the box starts with what they typed; not a default value,
+    product_name = st.text_input("Product name", key=f"pname_{i}")  # because the kept answers also set it
     product_type = st.selectbox("Type", PRODUCT_TYPES, index=None, placeholder="Choose one", key=f"ptype_{i}")
     if st.button("Save this product", key=f"save_{i}"):
         saved = add_product(brand, product_name, product_type or "", text)
@@ -163,10 +168,11 @@ def offer_to_save(i: int, name: str, text: str):
         st.error(saved["error"])
 
 
-def resolve_with_ui(index: ProductIndex, name: str, key: str):
+def resolve_with_ui(index: ProductIndex, name: str, key: str, confirm: bool = False):
     """Find the ingredient list of one product the person named: look it up, let them pick if we found
     several similar ones, ask them to paste the label if we do not have it. Returns None while we wait for
-    them, else {"raw", "ingredients" (standard names), "pasted" (their text, or None)}."""
+    them, else {"raw", "ingredients" (standard names), "pasted" (their text, or None)}.
+    confirm=True: a pasted list is only read after the person presses "Check this list" (and again if they edit it)."""
     result = resolve(index, name)
     if result["status"] == "AMBIGUOUS":
         none = "None of these (I will paste the ingredient list)"
@@ -183,34 +189,59 @@ def resolve_with_ui(index: ProductIndex, name: str, key: str):
         entry = index.by_code[result["code"]]
         st.caption(f"Found in our products: {result['matched_label']}"
                    + ("  (added by a user, not verified)" if entry["source"] == "user" else ""))
-        return {"raw": entry["raw"], "ingredients": result["ingredients"], "pasted": None}
+        return {"raw": entry["raw"], "ingredients": result["ingredients"], "pasted": None,
+                "label": result["matched_label"], "type": entry.get("product_type")}
     st.info(result["message"] + " You can paste the whole ingredients section of the label.")
     pasted = st.text_area("Ingredient list for this product", key=f"paste_{key}")
     if not pasted.strip():
         return None
+    if confirm:
+        if st.button("Check this list", key=f"check_{key}"):
+            st.session_state[f"checked_{key}"] = pasted
+        if st.session_state.get(f"checked_{key}") != pasted:
+            st.caption("Press \"Check this list\" to see whether it passes your safety checks.")
+            return None
     raw = list_from_label_text(pasted)
     checked = resolve(index, name, pasted_list=raw)
     if checked["status"] != "PASTED":
         st.warning(checked["message"])
         return None
     st.caption("Ingredients we read: " + raw)
-    return {"raw": raw, "ingredients": checked["ingredients"], "pasted": pasted}
+    return {"raw": raw, "ingredients": checked["ingredients"], "pasted": pasted, "label": name, "type": None}
 
 
-def product_questions(profile: dict, names: list, suspects=()):
-    """For each product the person asked about: find its ingredients, then check it against their profile."""
+def slot_for(found: dict, i: int):
+    """Which of the three routine slots a product that passed belongs to (None until we know)."""
+    if found["type"] in SLOT_LABELS:
+        st.caption(f"It counts as your {found['type']} in the regimen.")
+        return found["type"]
+    pick = st.selectbox("Which part of your routine is it?", list(SLOT_LABELS), format_func=SLOT_LABELS.get,
+                        index=None, placeholder="Choose one", key=f"slot_{i}")
+    if pick is None:
+        st.caption("Choose its type to include it in your regimen.")
+    return pick
+
+
+def product_questions(profile: dict, names: list, suspects=()) -> list:
+    """For each product the person asked about: find its ingredients, then check it against their profile.
+    Returns one outcome per checked product: {name, status, reasons, slot (only for a product that passed)}."""
     index = load_index()
     st.markdown("**Products you asked about**")
     if "flash" in st.session_state:
         st.success(st.session_state.pop("flash"))
+    outcomes = []
     for i, name in enumerate(names):
         st.markdown(f"*{name}*")
-        found = resolve_with_ui(index, name, str(i))
+        found = resolve_with_ui(index, name, str(i), confirm=True)
         if found is None:
             continue
-        product_answer(check_product(found["raw"], profile, extra_recognized=demo_vocabulary(), suspects=suspects))
+        check = check_product(found["raw"], profile, extra_recognized=demo_vocabulary(), suspects=suspects)
+        product_answer(check)
+        outcomes.append({"name": found["label"], "status": check["status"], "reasons": check["reasons"],
+                         "slot": slot_for(found, i) if check["status"] == "KEEP" else None})
         if found["pasted"] is not None:
             offer_to_save(i, name, found["pasted"])
+    return outcomes
 
 
 @st.cache_data
@@ -291,7 +322,7 @@ def describe_box():
     the answers are then filled into the form below, where the person can correct them."""
     st.markdown("#### Describe yourself, or fill in the form below")
     text = st.text_area("Describe yourself (pregnancy or breastfeeding, prescriptions, skin concerns, allergies) "
-                        "or ask about a product, for example: is Dr Althea 365 cream good for dry skin?")
+                        "or ask about a product, for example: is Dr Althea 365 cream good for dry skin?", key="d_text")
     st.caption("Your text is sent to the Anthropic API to be read. Do not include your name or other identifying details.")
     if st.button("Read my description") and text.strip():
         with st.spinner("Reading..."):
@@ -377,41 +408,121 @@ def welcome_page():
         st.rerun()
 
 
+def keep_answers():
+    """Copy the details page answers aside (see KEPT_KEYS)."""
+    st.session_state["_kept"] = {k: v for k, v in st.session_state.items() if k.startswith(KEPT_KEYS)}
+
+
+def restore_answers():
+    for key, value in st.session_state.get("_kept", {}).items():
+        st.session_state.setdefault(key, value)
+
+
+def make_plan(profile: dict, us_only: bool, watching: list, confirmed: list, outcomes: list) -> dict:
+    """Build the regimen. A product the person asked about that passed fills its slot (the first one asked
+    about, if two share a slot); the others that passed are listed as left over."""
+    pinned, extra = {}, []
+    for o in outcomes:
+        if o["status"] == "KEEP" and o["slot"]:
+            if o["slot"] in pinned:
+                extra.append(o)
+            else:
+                pinned[o["slot"]] = o["name"]
+    with st.spinner("Checking products..."):
+        result = generate_regimen(load_products(), profile, extra_recognized=demo_vocabulary(), us_only=us_only,
+                                  suspects=watching, pinned=pinned)
+    return {"result": result, "asked": outcomes, "pinned": pinned, "extra": extra,
+            "confirmed": confirmed, "watching": watching}
+
+
+def details_page():
+    """Page 2: two tabs. The first collects the person's details and answers about products they asked about;
+    the second helps find what they may react to. The Next button moves on to the regimen."""
+    restore_answers()
+    tab_details, tab_react = st.tabs(["Describe yourself", "What you may react to"])
+    with tab_details:
+        describe_box()
+        profile, us_only = profile_fields()
+    with tab_react:
+        watching, confirmed = discovery_section(profile["prescriptions"])
+    profile = {**profile, "avoid_ingredients": add_confirmed(profile["avoid_ingredients"], confirmed)}
+
+    with tab_details:
+        outcomes = []
+        gate = check_gate(profile) if profile["pregnancy_status"] else None
+        unknown = not_in_rules(profile["prescriptions"], set(load_rules()))
+        if unknown:
+            save_requests(unknown)  # one row per prescription (not repeated), for the project owner to review
+        parsed = st.session_state.get("parsed") or {}
+        if gate and gate["action"] == "REFER":
+            show_referral(gate)
+            if unknown:
+                unknown_prescription_notice(unknown)
+        else:
+            if parsed.get("products"):
+                if gate is None:
+                    st.info("Answer the pregnancy question above, then we will check the products you asked about.")
+                else:
+                    outcomes = product_questions(profile, parsed["products"], watching)
+            keep_answers()
+            if st.button("Build my regimen"):
+                if gate is None:
+                    st.error("Please answer the pregnancy question first.")
+                else:
+                    st.session_state["plan"] = make_plan(profile, us_only, watching, confirmed, outcomes)
+                    st.session_state["page"] = "regimen"
+                    st.rerun()
+        keep_answers()
+
+
+def asked_summary(plan: dict):
+    """What happened to each product the person asked about."""
+    if not plan["asked"]:
+        return
+    st.markdown("**Products you asked about**")
+    for o in plan["asked"]:
+        if o["status"] == "KEEP" and o["slot"] and plan["pinned"].get(o["slot"]) == o["name"]:
+            st.markdown(f"- {o['name']}: passed your checks and is your {o['slot']} below.")
+        elif o["status"] == "KEEP" and o["slot"]:
+            st.markdown(f"- {o['name']}: passed your checks, but your {o['slot']} below is "
+                        f"{plan['pinned'][o['slot']]} (the first one you asked about).")
+        elif o["status"] == "KEEP":
+            st.markdown(f"- {o['name']}: passed your checks, but it is not in the regimen because you did not "
+                        "say what kind of product it is.")
+        else:
+            st.warning(f"{o['name']} was left out: " + reason_text(o["reasons"]))
+
+
+def regimen_page():
+    """Page 3: the regimen built from the details, the products asked about and the allergens found."""
+    plan = st.session_state["plan"]
+    if st.button("Back"):
+        st.session_state["page"] = "details"
+        st.rerun()
+    show_regimen(plan["result"])
+    if plan["result"]["gate"]["action"] == "REFER":
+        return
+    asked_summary(plan)
+    if plan["confirmed"]:
+        st.info("Left out because you chose to avoid them under 'What you may react to': "
+                + ", ".join(plan["confirmed"]))
+    if plan["watching"]:
+        st.info("Products with these are ranked lower and flagged, because you chose to watch them: "
+                + ", ".join(plan["watching"]))
+
+
 def main():
-    st.set_page_config(page_title="Allergen-Aware Skincare Regimen Builder")
-    st.title("Allergen-Aware Skincare Regimen Builder")
+    st.set_page_config(page_title="Skincare Regimen Builder")
+    st.title("Skincare Regimen Builder")
     st.caption("Course project prototype. Not medical advice: ask a clinician or pharmacist about your prescriptions.")
 
     if not st.session_state.get("started"):
         welcome_page()
         return
-
-    describe_box()
-    profile, us_only = profile_fields()
-    watching, confirmed = discovery_section(profile["prescriptions"])
-    profile = {**profile, "avoid_ingredients": add_confirmed(profile["avoid_ingredients"], confirmed)}
-
-    parsed = st.session_state.get("parsed") or {}
-    if parsed.get("products"):
-        if profile["pregnancy_status"] is None:
-            st.info("Answer the pregnancy question above, then we will check the products you asked about.")
-        else:
-            product_questions(profile, parsed["products"], watching)
-
-    if st.button("Build my regimen"):
-        if profile["pregnancy_status"] is None:
-            st.error("Please answer the pregnancy question first.")
-        else:
-            st.session_state["unknown"] = not_in_rules(profile["prescriptions"], set(load_rules()))
-            save_requests(st.session_state["unknown"])  # one row per prescription, for the project owner to review
-            with st.spinner("Checking products..."):
-                st.session_state["result"] = generate_regimen(load_products(), profile,
-                                                              extra_recognized=demo_vocabulary(), us_only=us_only,
-                                                              suspects=watching)
-    if "result" in st.session_state:
-        show_regimen(st.session_state["result"])
-    if st.session_state.get("unknown"):
-        unknown_prescription_notice(st.session_state["unknown"])
+    if st.session_state.get("page") == "regimen" and "plan" in st.session_state:
+        regimen_page()
+    else:
+        details_page()
 
     st.divider()
     st.caption("Demo note: the screen for unknown ingredients treats the EU glossary of ingredient names, the 1,000 "

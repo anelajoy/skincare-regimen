@@ -72,7 +72,7 @@ class ProductIndex:
             brand, name = str(p.get("brand") or ""), str(p.get("product_name") or "")
             self.entries.append({"code": p["code"], "name": name, "label": f"{brand} {name}".strip(),
                                  "raw": p["ingredients_raw"], "us_sold": bool(p.get("us_sold", False)),
-                                 "source": p.get("source")})
+                                 "source": p.get("source"), "product_type": p.get("product_type")})
         self.by_code = {e["code"]: e for e in self.entries}
 
     def search(self, query: str) -> list:

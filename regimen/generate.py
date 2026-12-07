@@ -112,8 +112,10 @@ def _reason(slot, parts, n_candidates) -> str:
 
 
 def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff: float = DEFAULT_CUTOFF,
-                     extra_recognized=(), us_only: bool = False) -> dict:
+                     extra_recognized=(), us_only: bool = False, pinned=None) -> dict:
     """Returns {gate, picks, routine, prescriptions, ignored_concerns, decisions}.
+    pinned: {slot: product label} for products the person asked about that already passed check_product.
+    A pinned product fills its slot (the safe products of that slot are still listed as alternatives).
     picks: {slot: {product info, parts, reason}} or {slot: {"product": None, "reason": "NO_SAFE_PRODUCT ..."}}
     routine: {"AM": [slots], "PM": [slots]}, or None when the gate says REFER."""
     engine = run_engine(products, profile, cutoff, extra_recognized)
@@ -136,7 +138,8 @@ def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff:
         safe = decisions[(decisions["product_type"] == slot) & (decisions["status"] == "KEEP")]
         if us_only:
             safe = safe[safe["us_sold"].astype(bool)]
-        if safe.empty:
+        mine = (pinned or {}).get(slot)
+        if safe.empty and not mine:
             n_out = int(((decisions["product_type"] == slot) & (decisions["status"] != "KEEP")).sum())
             picks[slot] = {"product": None, "reason": f"NO_SAFE_PRODUCT: none of the {slot}s passed the "
                                                       f"safety checks ({n_out} excluded or unreadable)"}
@@ -147,6 +150,13 @@ def generate_regimen(products: pd.DataFrame, profile: dict, suspects=(), cutoff:
                                   suspects, row["us_sold"])
             scored.append((-parts["score"], row["code"] not in curated, row["code"], row, parts))
         scored.sort(key=lambda s: s[:3])  # best score, then curated first, then the lower code
+        if mine:
+            picks[slot] = {"product": mine, "code": None, "curated": False, "parts": None,
+                           "reason": "YOUR_PRODUCT: you asked about it and it passed your safety checks",
+                           "alternatives": [{"product": _label(row), "code": row["code"], "score": p["score"],
+                                             "curated": row["code"] in curated}
+                                            for _, _, _, row, p in scored[:ALTERNATIVES]]}
+            continue
         _, _, _, best, parts = scored[0]
         picks[slot] = {"product": _label(best), "code": best["code"], "curated": best["code"] in curated,
                        "parts": parts, "reason": _reason(slot, parts, len(scored)),
