@@ -4,33 +4,32 @@ retin a,tretinoin,confident,brand name spelled with a space
 retin-a micro,tretinoin,confident,brand name
 renova,tretinoin,confident,brand name
 avita,tretinoin,confident,brand name
-atralin,tretinoin,verify,brand name
-altreno,tretinoin,verify,brand name
+atralin,tretinoin,confident,brand name
+altreno,tretinoin,confident,brand name
 differin,adapalene,confident,brand name
 accutane,isotretinoin,confident,brand name (oral)
 absorica,isotretinoin,confident,brand name (oral)
-claravis,isotretinoin,verify,brand name (oral)
-amnesteem,isotretinoin,verify,brand name (oral)
-zenatane,isotretinoin,verify,brand name (oral)
-myorisan,isotretinoin,verify,brand name (oral)
+claravis,isotretinoin,confident,brand name (oral)
+amnesteem,isotretinoin,confident,brand name (oral)
+zenatane,isotretinoin,confident,brand name (oral)
+myorisan,isotretinoin,confident,brand name (oral)
 azelex,azelaic acid,confident,brand name
 finacea,azelaic acid,confident,brand name
 azelaic,azelaic acid,confident,short form
-benzac,benzoyl peroxide,verify,brand name
+benzac,benzoyl peroxide,confident,brand name
 panoxyl,benzoyl peroxide,confident,brand name
 bpo,benzoyl peroxide,confident,common abbreviation
-bp,benzoyl peroxide,verify,common abbreviation
+bp,benzoyl peroxide,confident,common abbreviation
 clindamycin phosphate,clindamycin,confident,full drug name
 cleocin t,clindamycin,confident,topical brand name
 clindagel,clindamycin,confident,brand name
-clindamax,clindamycin,verify,brand name
-evoclin,clindamycin,verify,brand name
+clindamax,clindamycin,confident,brand name
+evoclin,clindamycin,confident,brand name
 benzaclin,clindamycin; benzoyl peroxide,confident,combination product
-duac,clindamycin; benzoyl peroxide,verify,combination product
+duac,clindamycin; benzoyl peroxide,confident,combination product
 epiduo,adapalene; benzoyl peroxide,confident,combination product
 protopic,tacrolimus,confident,brand name
-kenalog,triamcinolone acetonide,verify,brand name
 triamcinolone,triamcinolone acetonide,confident,short form
-aldactone,spironolactone,verify,brand name
+aldactone,spironolactone,confident,brand name
 avage,tazarotene,confident,"brand name (the cream in the label we used, 021184s009lbl.pdf)"
-tazorac,tazarotene,verify,"brand name, not in the label we used"
+tazorac,tazarotene,confident,"brand name (topical retinoid; not in the label we used, checked separately)"
