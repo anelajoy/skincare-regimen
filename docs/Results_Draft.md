@@ -85,8 +85,8 @@ prescriptions, concerns, avoided categories and avoided ingredients, and the exp
 the text states (an unstated pregnancy status is `null`). The model only extracts JSON, and code checks every
 field. Scored by exact match per field after the checks.
 
-Most cases in both sets are based on real-life polling of people aged 20 to 23, and were written and reviewed
-from what they said. The rest were made up to cover situations the polling did not.
+The 18 held-out cases and 10 of the 50 development cases are based on real-life polling of people aged 20 to 23,
+and were written and reviewed from what they said. The rest were made up to cover situations the polling did not.
 
 - **Development set, 50 cases** (`test/parser_cases.json`). The matcher was fixed against this set, so its
   "after fixes" column is not a fair estimate. The 50 cases were drafted with Claude's help and reviewed by the
