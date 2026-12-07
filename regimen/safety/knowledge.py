@@ -29,6 +29,11 @@ def load_synonyms() -> dict:
     return {r["variant"]: r["standard"] for r in _rows("synonyms.csv")}
 
 
+def load_canonical_names() -> list:
+    """The official ingredient names from the EU glossary (built by regimen/data/build_canonical.py)."""
+    return [r["name"] for r in _rows("canonical_ingredients.csv")]
+
+
 def load_members(filename: str, key_column: str) -> dict:
     """{category or class: [ingredient names]}, exact-match rows only."""
     members = {}
@@ -61,7 +66,7 @@ def load_rules() -> dict:
 
 def known_names(extra=()) -> set:
     """Every ingredient name the system has heard of: the synonym file, the category and class
-    files, plus anything in `extra` (later: the canonical list)."""
+    files, plus anything in `extra` (the app passes the canonical list there)."""
     names = set(extra)
     for variant, standard in load_synonyms().items():
         names.update((variant, standard))
