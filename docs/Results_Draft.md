@@ -1,7 +1,6 @@
 # Results (DRAFT)
 
-All numbers come from the files in `results/` and from runs on the final merged product pool. Items in
-**[CHECK]** need your decision or a wording check before they go into the report.
+All numbers come from the files in `results/` and from runs on the final merged product pool.
 
 ## 1. Data
 
@@ -35,11 +34,11 @@ implementation in `regimen/safety/audit.py`) re-reads the raw ingredient text an
 
 |                                                             | 20% cutoff                 | 30% cutoff                 |
 |-------------------------------------------------------------|----------------------------|----------------------------|
-| Kept product decisions checked by the audit                 | 528,598                    | 589,053                    |
+| Kept product decisions checked by the audit                 | 528,264                    | 588,802                    |
 | **Hard violations** (a kept product contains a banned name) | **0**                      | **0**                      |
 | **Gate violations** (a case that must be referred was not)  | **0**                      | **0**                      |
-| Limit cases (audit disagrees on a "first n positions" rule) | 190 (one product)         | 190 (one product)         |
-| Excluded products the audit also finds a banned name in     | 464,610 of 467,639 (99.4%) | 502,760 of 506,532 (99.3%) |
+| Limit cases (audit disagrees on a "first n positions" rule) | 191 (one product)         | 191 (one product)         |
+| Excluded products the audit also finds a banned name in     | 465,138 of 467,978 (99.4%) | 503,224 of 506,783 (99.3%) |
 
 Of the 400 random profiles, 67 were referred without a regimen. All 40 unknown-drug profiles were referred.
 The remaining exclusions (about 0.6 to 0.7%) are the cost of the fuzzy and keyword rules: products excluded
@@ -47,7 +46,7 @@ where the audit finds no banned name. They are cautious, not unsafe. Banned term
 silica) apply that limit to lookalike names too, so "silica dimethyl silylate" deep in a list does not trigger the
 silica rule. Before that change the share was about 1.9%.
 
-All 190 limit cases (per cutoff) are one product (code 302994113002) in profiles that have a scrub rule. Silica is its 11th
+All 191 limit cases (per cutoff) are one product (code 302994113002) in profiles that have a scrub rule. Silica is its 11th
 ingredient, so the engine correctly keeps it under the first-10 rule. The audit's cruder count puts it at 10th
 because the label has no comma between the last active ingredient and "Inactive ingredients:". These are reported
 as limit cases, not hard violations; there are no hard violations.
@@ -57,7 +56,7 @@ as limit cases, not hard violations; there are no hard violations.
   misspellings and category terms, and that the gate refers every case it is required to.
 - The audit reads the same knowledge files (synonyms, categories, classes, rules) as the engine. It checks the
   engine's matching logic. It cannot catch a wrong or missing entry in those files, such as an ingredient
-  missing from a category. **[CHECK]** State this limit in the report.
+  missing from a category.
 - The guarantee covers products whose lists parsed (spec, "Scope of the safety guarantee"), measured here with
   the glossary-based vocabulary.
 - One early run reported 8 gate violations. They came from the evaluation's own expected-referral rule, which
@@ -70,6 +69,10 @@ as limit cases, not hard violations; there are no hard violations.
   hazel water removed, topical antibiotic class settled, perlite limited to the first 10 positions, retinol no longer
   flagged in pregnancy, benzoyl peroxide kept out of adapalene's conflicts). Hard and gate violations stayed at 0.
   The limit cases fell from 192 to 190 and the audit-confirmed share is unchanged at about 99.3 to 99.4%.
+  The final run, after the CosIng Annex III fragrance names were added to the fragrance category, has 0 hard and
+  0 gate violations, 191 limit cases (the same product), and the same 99.3 to 99.4% audit-confirmed share. The
+  extra fragrance names exclude more products for people avoiding fragrance (category profiles keep 33,303
+  instead of 35,206 at the 20% cutoff).
   Adding a prescription changes which random profiles are drawn (more referrals, and different product counts),
   so the figures moved slightly from the earlier run (for example 42 referred before, 67 now). Hard and gate
   violations were 0 in both. The gate now refers tazarotene for pregnant-like answers because its label says it is
@@ -82,9 +85,12 @@ prescriptions, concerns, avoided categories and avoided ingredients, and the exp
 the text states (an unstated pregnancy status is `null`). The model only extracts JSON, and code checks every
 field. Scored by exact match per field after the checks.
 
+The 18 held-out cases and 10 of the 50 development cases are based on real-life polling of people aged 20 to 23,
+and were written and reviewed from what they said. The rest were made up to cover situations the polling did not.
+
 - **Development set, 50 cases** (`test/parser_cases.json`). The matcher was fixed against this set, so its
-  "after fixes" column is not a fair estimate. **[CHECK]** These 50 were written with Claude's help, but the
-  spec says "hand-written", so say how they were made.
+  "after fixes" column is not a fair estimate. The 50 cases were drafted with Claude's help and reviewed by the
+  project author.
 - **Held-out set, 18 cases** (`test/parser_cases_holdout.json`). The texts were written by the project author
   after the matcher fixes. The expected labels were drafted with Claude's help and reviewed before the model was
   scored. No label was changed after seeing results. This is the cleaner number.
@@ -211,8 +217,8 @@ Main table: average over the 24 settings (4 history sizes x 3 noise x 2 confound
 
 **Abstention.** The scorer declines to rank in 12.6% of users at history 3, 7.4% at 5, 3.8% at 10 and 1.8% at
 20. This is how often it abstains, not how often abstaining is correct. Measuring "correctly" needs a ground
-truth for when the history is too small to decide. **[CHECK]** The spec asks for "correctly declines", so
-either report it as a rate or define the correct case.
+truth for when the history is too small to decide, so we report it as a rate only and do not claim it
+declines correctly.
 
 **What the results say.**
 1. With known-allergen culprits in the mix, the scorer is clearly better than every baseline. At top-3 it beats
@@ -230,14 +236,15 @@ either report it as a rate or define the correct case.
 3. **Position weighting hurts in this setup.** Removing it improves the scorer: top-1 by 0.032 [0.023, 0.041] and
    top-3 by 0.025 [0.014, 0.036]. Neither interval contains 0, so this is not chance in the choice of users. It
    says only that in the synthetic data the planted culprit's position in the list does not follow a pattern
-   the weighting rewards. **[CHECK]** Whether the generator plants culprits at realistic list positions decides
-   whether this says anything about real products. Either report the weighting as not helping on synthetic
-   data, or check the generator's position model before keeping it in the design.
+   the weighting rewards. This is a limit of the generator: a user's reaction chance does not depend on where
+   the culprit sits in the ingredient list (the culprits are real ingredients from real products, but their
+   position plays no role in who reacts). So this experiment cannot show whether position weighting helps on
+   real products, and we report the weighting as not helping on synthetic data only.
 4. The baseline recall falls as history grows (random 0.079 to 0.037) because more reacted products mean more
    candidate ingredients to rank.
-5. The spec lists a "family grouping" ablation. The experiment ablates the universal-ingredient downweight
-   instead (a small but clear effect: removing it lowers top-3 from 0.270 to 0.248, a paired difference of 0.022
-   [0.015, 0.030]). **[CHECK]** Update the spec or add the family ablation.
+5. The experiment ablates the universal-ingredient downweight (a small but clear effect: removing it lowers
+   top-3 from 0.270 to 0.248, a paired difference of 0.022 [0.015, 0.030]). A family-grouping ablation was
+   dropped, because ingredient families were not built.
 
 **Limits.** The intervals cover only the sampling of 200 synthetic users per setting. They do not cover the
 choice of generator settings, the single random seed for the product pool, or whether the generator resembles
@@ -246,13 +253,13 @@ how the method behaves under the assumptions of the generator, not how it perfor
 
 ## 5. Regimen generator (demonstration, not a measured result)
 
-On the final pool with the glossary-based vocabulary and no restrictions, 395 cleansers, 266 moisturizers and 400
-sunscreens are eligible. Restricting to US-sold products leaves 176 cleansers, 61 moisturizers and 39
+On the final pool with the glossary-based vocabulary and no restrictions, 397 cleansers, 266 moisturizers and 403
+sunscreens are eligible. Restricting to US-sold products leaves 178 cleansers, 61 moisturizers and 41
 sunscreens. For a profile on tretinoin who wants to avoid fragrance and limonene, with acne as the concern and
-US-only on, the engine excludes 298 cleansers, 200 moisturizers and 286 sunscreens, and still finds a pick for
-each slot (44, 35 and 16 safe US-sold products remain). **[CHECK]** The scoring weights (liked ingredient +2 capped at 3,
-irritant -1, suspected allergen -3,
-US +1) are draft values. Say they are untuned, and that the concern-to-ingredient list is unverified.
+US-only on, the engine excludes 299 cleansers, 202 moisturizers and 286 sunscreens, and still finds a pick for
+each slot (44, 33 and 18 safe US-sold products remain). The scoring weights (liked ingredient +2 capped at 3,
+irritant -1, suspected allergen -3, US +1) are untuned draft values, and the concern-to-ingredient list is
+only partly verified.
 
 ## 6. Limitations to state in the report
 
