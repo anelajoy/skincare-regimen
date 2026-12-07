@@ -36,6 +36,7 @@ from regimen.inference.discovery import (
     reaction_note,
 )
 from regimen.inference.scorer import known_allergens, rank_suspects
+from regimen.llm.explain import rewrite_reasons
 from regimen.llm.parser import parse_profile
 from regimen.safety.knowledge import load_canonical_names, load_members, load_rules
 
@@ -101,6 +102,18 @@ def profile_fields():
     return profile, us_only
 
 
+@st.cache_data(show_spinner=False)
+def explain(codes: tuple) -> list:
+    """Plain-words versions of reason codes (display only; the decision was already made in code).
+    Falls back to the code text when there is no API key or a rewrite fails its checks."""
+    return rewrite_reasons(list(codes))
+
+
+def reason_text(codes: list) -> str:
+    """The rewritten reasons, each followed by its original code in brackets."""
+    return "; ".join(r["text"] + (f" [{r['code']}]" if r["rewritten"] else "") for r in explain(tuple(codes)))
+
+
 def product_answer(check: dict):
     """Shows what check_product found, in plain words."""
     gate = check["gate"]
@@ -112,9 +125,9 @@ def product_answer(check: dict):
     if check["status"] == "KEEP":
         st.success("Passes your safety checks: no ingredient you should avoid was found.")
     elif check["status"] == "EXCLUDE":
-        st.error("Not recommended for you: " + "; ".join(check["reasons"]))
+        st.error("Not recommended for you: " + reason_text(check["reasons"]))
     else:
-        st.warning("We could not fully check this list (" + "; ".join(check["reasons"]) + "). Treat it as unchecked.")
+        st.warning("We could not fully check this list (" + reason_text(check["reasons"]) + "). Treat it as unchecked.")
     for concern, found in check["helpful"].items():
         st.markdown(f"For **{concern}** skin: " + (("contains " + ", ".join(found)) if found
                     else "none of the ingredients we know help with this were found"))
@@ -310,7 +323,10 @@ def show_regimen(result: dict):
     if gate["action"] == "REFER":
         st.error(gate["message"])
         with st.expander("Why"):
-            st.write(gate["reasons"])
+            for r in explain(tuple(gate["reasons"])):
+                st.write(r["text"])
+                if r["rewritten"]:
+                    st.caption(r["code"])
         return
     if gate["action"] == "FLAG":
         st.warning(gate["message"])
