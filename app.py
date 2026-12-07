@@ -465,7 +465,7 @@ def details_page():
                 else:
                     outcomes = product_questions(profile, parsed["products"], watching)
             keep_answers()
-            if st.button("Next: my regimen"):
+            if st.button("Build my regimen"):
                 if gate is None:
                     st.error("Please answer the pregnancy question first.")
                 else:
@@ -512,8 +512,8 @@ def regimen_page():
 
 
 def main():
-    st.set_page_config(page_title="Allergen-Aware Skincare Regimen Builder")
-    st.title("Allergen-Aware Skincare Regimen Builder")
+    st.set_page_config(page_title="Skincare Regimen Builder")
+    st.title("Skincare Regimen Builder")
     st.caption("Course project prototype. Not medical advice: ask a clinician or pharmacist about your prescriptions.")
 
     if not st.session_state.get("started"):

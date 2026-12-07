@@ -43,13 +43,13 @@ def press(at, label):
 def test_the_page_loads_with_the_description_box_and_the_form_together():
     at = fresh_app()
     assert not at.exception
-    assert at.title[0].value == "Allergen-Aware Skincare Regimen Builder"
-    assert [b.label for b in at.button] == ["Read my description", "Next: my regimen"]
+    assert at.title[0].value == "Skincare Regimen Builder"
+    assert [b.label for b in at.button] == ["Read my description", "Build my regimen"]
     assert at.selectbox[0].value is None  # no pregnancy answer is assumed
 
 
 def test_building_without_a_pregnancy_answer_asks_for_it():
-    at = press(fresh_app(), "Next: my regimen")
+    at = press(fresh_app(), "Build my regimen")
     assert any("pregnancy question" in e.value for e in at.error)
     assert not any("**Cleanser:**" in m.value for m in at.markdown)
 
@@ -61,7 +61,7 @@ def test_pregnant_isotretinoin_shows_the_referral_and_no_products():
     assert not at.exception
     assert len(at.error) == 1 and "clinician" in at.error[0].value
     assert any("isotretinoin" in m.value for m in at.markdown)  # the reason is shown with it
-    assert "Next: my regimen" not in [b.label for b in at.button]  # no regimen for a referral
+    assert "Build my regimen" not in [b.label for b in at.button]  # no regimen for a referral
     assert not any("Cleanser" in m.value for m in at.markdown)
 
 
@@ -69,7 +69,7 @@ def test_a_normal_profile_lists_each_product_once_with_reasons():
     at = fresh_app()
     at.selectbox[0].set_value("Not pregnant")
     at.multiselect[1].set_value(["dry"])
-    at = press(at, "Next: my regimen")
+    at = press(at, "Build my regimen")
     assert not at.exception
     assert [s.value for s in at.subheader] == ["Recommended products"]
     for label in ("Cleanser", "Moisturizer", "Sunscreen"):
@@ -95,7 +95,7 @@ def test_describe_box_without_an_api_key_shows_an_error_and_the_form_still_works
     assert any("ANTHROPIC_API_KEY" in e.value for e in at.error)
     at.selectbox[0].set_value("Pregnant")
     at.multiselect[0].set_value(["isotretinoin"])
-    at = press(at, "Next: my regimen")
+    at = press(at, "Build my regimen")
     assert not at.exception
 
 
@@ -146,7 +146,7 @@ def test_a_pasted_list_is_not_checked_until_check_this_list_is_pressed():
     assert any("Check this list" in c.value for c in at.caption)
     at = next(b for b in at.button if b.key == "check_0").click().run()
     assert len(at.success) == 1
-    assert "Next: my regimen" in [b.label for b in at.button]  # still on the same page, ready for the regimen
+    assert "Build my regimen" in [b.label for b in at.button]  # still on the same page, ready for the regimen
     at = box().set_value("aqua, glycerin, panthenol").run()
     assert len(at.success) == 0  # an edited list has to be checked again
 
@@ -232,7 +232,7 @@ def test_known_prescriptions_are_not_logged():
     at = fresh_app()
     at.selectbox[0].set_value("Not pregnant")
     at.multiselect[0].set_value(["tretinoin"])
-    press(at, "Next: my regimen")
+    press(at, "Build my regimen")
     assert load_requests() == []
 
 
@@ -277,7 +277,7 @@ def test_a_confirmed_suspect_becomes_a_hard_constraint_in_the_regimen():
     import pandas as pd
     at = two_products_with_a_fragrance_culprit()
     next(r for r in at.radio if r.key == "suspect_parfum").set_value("Avoid for good").run()
-    at = press(at, "Next: my regimen")
+    at = press(at, "Build my regimen")
     assert not at.exception
     products = pd.read_parquet("data/processed/products_all.parquet").set_index("code")
     picks = at.session_state["plan"]["result"]["picks"]
@@ -291,7 +291,7 @@ def test_a_confirmed_suspect_becomes_a_hard_constraint_in_the_regimen():
 def test_a_dismissed_suspect_is_not_avoided():
     at = two_products_with_a_fragrance_culprit()
     next(r for r in at.radio if r.key == "suspect_parfum").set_value("Dismiss").run()
-    at = press(at, "Next: my regimen")
+    at = press(at, "Build my regimen")
     decisions = at.session_state["plan"]["result"]["decisions"]
     assert (decisions.status == "KEEP").sum() > 0 and not at.exception
 
@@ -318,7 +318,7 @@ def test_the_details_page_has_two_tabs_and_the_regimen_opens_on_its_own_page_wit
     paste_and_check(at, "aqua, glycerin, dimethicone")
     assert len(at.success) == 1
     next(s for s in at.selectbox if s.key == "slot_0").select("moisturizer").run()
-    at = press(at, "Next: my regimen")
+    at = press(at, "Build my regimen")
     assert not at.exception
     assert not at.tabs  # the details page is gone
     assert any(m.value.startswith("**Moisturizer:** Totally Made Up Cream 9000") for m in at.markdown)
@@ -332,7 +332,7 @@ def test_the_details_page_has_two_tabs_and_the_regimen_opens_on_its_own_page_wit
 def test_a_flagged_product_is_left_out_with_its_reason_but_the_regimen_is_still_built():
     at = asked_about("Totally Made Up Cream 9000", avoid_ingredients=["glycerin"])
     paste_and_check(at, "aqua, glycerin, dimethicone")
-    at = press(at, "Next: my regimen")
+    at = press(at, "Build my regimen")
     assert not at.exception
     assert any("Totally Made Up Cream 9000 was left out" in w.value and "glycerin" in w.value for w in at.warning)
     assert not any("Totally Made Up Cream 9000" in m.value and m.value.startswith("**") for m in at.markdown)
