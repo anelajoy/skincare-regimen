@@ -1,4 +1,4 @@
-# Results (DRAFT)
+# Results
 
 All numbers come from the files in `results/` and from runs on the final merged product pool.
 
@@ -61,8 +61,7 @@ as limit cases, not hard violations; there are no hard violations.
   the glossary-based vocabulary.
 - One early run reported 8 gate violations. They came from the evaluation's own expected-referral rule, which
   predated the rule that breastfeeding with isotretinoin is referred. After the evaluation was updated to match
-  the gate, the count was 0. You may want to mention this as an example of the two sides being checked against
-  each other.
+  the gate, the count was 0. This is an example of the evaluation and the gate being checked against each other.
 - The numbers in the table are from the run after tazarotene was added, the canonical (EU glossary) vocabulary
   was used, and the scrub, exfoliant and drying-alcohol rows were extended with position limits.
   They were re-run after the knowledge rows were verified (astringent alcohols limited to the official list, witch
@@ -106,20 +105,20 @@ and were written and reviewed from what they said. The rest were made up to cove
 
 The fourth column is the same 18 cases scored again after a parser-instruction change that was designed from one
 of the held-out misses (see miss 2). It shows the change works on its case and breaks nothing: the development
-set stayed at 100% (50/50) with the new instruction. It is not an independent accuracy figure, so report the
-third column, 88.9%, as the clean held-out number. Each set was scored once per version, and model answers can
+set stayed at 100% (50/50) with the new instruction. It is not an independent accuracy figure, so the
+third column, 88.9%, is the clean held-out number. Each set was scored once per version, and model answers can
 vary between runs.
 
 95% intervals (Wilson) for the all-fields figure: first run on the development set 79% to 96%; held-out
-67% to 97%. The held-out set is small, so say "about 89%" and do not read the difference from 90% as meaningful. For the
+67% to 97%. The held-out set is small, so the figure is about 89%, and its difference from 90% is not meaningful. For the
 after-rule column, 17 of 18 has an interval of about 74% to 99%. For the final columns, 18 of 18 has an interval
 of about 82% to 100% and 50 of 50 about 93% to 100%.
 
 **Last two columns (both changes together, run v3).** These are the word-by-word matcher fix and the
 "not sure means avoid" rule, scored together (`results/parser_accuracy_v3.csv`, `results/parser_accuracy_holdout_v3.csv`).
-Both sets reach 100% on every field. Do not report this as the accuracy: both changes were designed from the
+Both sets reach 100% on every field. This is not the accuracy figure: both changes were designed from the
 held-out misses and the matcher was also fixed against the development set, so the held-out set is no longer
-unseen. The honest summary is "about 89% on unseen cases, and the two misses found were fixed and now pass".
+unseen. The summary is about 89% on unseen cases, and the two misses found were fixed and now pass.
 A new unseen set would be needed for a clean figure after the changes.
 
 **After adding the product field (runs v4 and v5).** The parser was later extended to also pull out the products a
@@ -143,10 +142,9 @@ active ingredient is listed both as a product and as a prescription (the drug na
 change. It scored 100% on both sets. Intervals (Wilson, all fields): v4 development 90% to 100%; the 18-case runs 82% to
 100%; v5 development 93% to 100%.
 
-How to describe this: the v5 fix was written after seeing one development case fail, and the held-out set was already
+The v5 fix was written after seeing one development case fail, and the held-out set was already
 18 of 18 before the fix, so these numbers show no regression, not new accuracy on unseen data. Each version was run
-once and the model's answers can vary a little between runs. Keep v4 in the report as an example of re-testing after
-a feature change catching a safety issue.
+once and the model's answers can vary a little between runs. Re-testing after the feature change caught a safety issue in v4.
 
 **Development set, first-run misses.** Five prescription misses: "BPO wash" (not read as benzoyl peroxide),
 "Accutane (isotretinoin)" (parenthesis not handled), and three cases where the scorer counted "minoxidil foam"
@@ -156,7 +154,7 @@ matcher was fixed for the first two, and the scorer and one label for the rest.
 **Held-out misses (first scoring).**
 1. "i'm on differin adapalene": a brand and a generic name typed together was kept as typed and not read as
    adapalene. The matcher was fixed afterwards to read a multi-word name when every word is a known drug and all
-   agree (merged in pull request 4). The fix was designed from this case, so do not count it as an independent
+   agree (merged in pull request 4). The fix was designed from this case, so it is not an independent
    improvement. The "after prompt rule" scoring was run before this fix was in the code, so this case is still a
    miss in that column; it passes in the final column, where both changes are in place.
 2. "...not sure if I'm allergic to zinc oxide": the model returned no avoided ingredient, where the label expects
@@ -225,12 +223,12 @@ declines correctly.
    the best baseline (unsmoothed odds ratio) by 0.202 [0.188, 0.216], and the other two baselines by similar
    amounts; all difference intervals are far from 0. More history helps it: top-3 rises from 0.227 [0.204, 0.250]
    at 3 products to 0.323 [0.295, 0.347] at 20, while the odds-ratio baseline falls from 0.086 to 0.052.
-   Noise and confounders lower recall for all methods (those breakdowns have no intervals in this draft).
+   Noise and confounders lower recall for all methods (those breakdowns have no intervals).
 2. **The gain comes almost entirely from the known-allergen prior.** Removing it costs 0.199 [0.186, 0.211] of
    top-3 recall and brings the scorer down to baseline level (0.072 [0.065, 0.079] against 0.069 for the odds
    ratio). When none of the culprits is a known allergen (0.0 share), the scorer is not distinguishable from the
    odds-ratio baseline: 0.020 against 0.025, difference -0.005 [-0.035, 0.025]. So the system confirms known
-   allergens in a history and does not discover unfamiliar ones. Say this directly. For known allergens, top-3
+   allergens in a history and does not discover unfamiliar ones. For known allergens, top-3
    recall is about 0.28 to 0.32 at 10 to 20 products under this synthetic noise. The 0.0 share has only 200
    users, so its intervals are wide (0.005 to 0.040 for the scorer).
 3. **Position weighting hurts in this setup.** Removing it improves the scorer: top-1 by 0.032 [0.023, 0.041] and
@@ -258,10 +256,10 @@ sunscreens are eligible. Restricting to US-sold products leaves 178 cleansers, 6
 sunscreens. For a profile on tretinoin who wants to avoid fragrance and limonene, with acne as the concern and
 US-only on, the engine excludes 299 cleansers, 202 moisturizers and 286 sunscreens, and still finds a pick for
 each slot (44, 33 and 18 safe US-sold products remain). The scoring weights (liked ingredient +2 capped at 3,
-irritant -1, suspected allergen -3, US +1) are untuned draft values, and the concern-to-ingredient list is
+irritant -1, suspected allergen -3, US +1) are untuned initial values, and the concern-to-ingredient list is
 only partly verified.
 
-## 6. Limitations to state in the report
+## 6. Limitations
 
 - The safety audit shares knowledge files with the engine, so it cannot find a wrong entry in them.
 - The parser was scored on 18 held-out cases, which is a small sample, and its labels were drafted with Claude's help.
