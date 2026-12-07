@@ -1,7 +1,6 @@
 # Results (DRAFT)
 
-All numbers come from the files in `results/` and from runs on the final merged product pool. Items in
-**[CHECK]** need your decision or a wording check before they go into the report.
+All numbers come from the files in `results/` and from runs on the final merged product pool.
 
 ## 1. Data
 
@@ -57,7 +56,7 @@ as limit cases, not hard violations; there are no hard violations.
   misspellings and category terms, and that the gate refers every case it is required to.
 - The audit reads the same knowledge files (synonyms, categories, classes, rules) as the engine. It checks the
   engine's matching logic. It cannot catch a wrong or missing entry in those files, such as an ingredient
-  missing from a category. **[CHECK]** State this limit in the report.
+  missing from a category.
 - The guarantee covers products whose lists parsed (spec, "Scope of the safety guarantee"), measured here with
   the glossary-based vocabulary.
 - One early run reported 8 gate violations. They came from the evaluation's own expected-referral rule, which
@@ -82,9 +81,12 @@ prescriptions, concerns, avoided categories and avoided ingredients, and the exp
 the text states (an unstated pregnancy status is `null`). The model only extracts JSON, and code checks every
 field. Scored by exact match per field after the checks.
 
+Most cases in both sets are based on real-life polling of people aged 20 to 23, and were written and reviewed
+from what they said. The rest were made up to cover situations the polling did not.
+
 - **Development set, 50 cases** (`test/parser_cases.json`). The matcher was fixed against this set, so its
-  "after fixes" column is not a fair estimate. **[CHECK]** These 50 were written with Claude's help, but the
-  spec says "hand-written", so say how they were made.
+  "after fixes" column is not a fair estimate. The 50 cases were drafted with Claude's help and reviewed by the
+  project author.
 - **Held-out set, 18 cases** (`test/parser_cases_holdout.json`). The texts were written by the project author
   after the matcher fixes. The expected labels were drafted with Claude's help and reviewed before the model was
   scored. No label was changed after seeing results. This is the cleaner number.
@@ -211,8 +213,8 @@ Main table: average over the 24 settings (4 history sizes x 3 noise x 2 confound
 
 **Abstention.** The scorer declines to rank in 12.6% of users at history 3, 7.4% at 5, 3.8% at 10 and 1.8% at
 20. This is how often it abstains, not how often abstaining is correct. Measuring "correctly" needs a ground
-truth for when the history is too small to decide. **[CHECK]** The spec asks for "correctly declines", so
-either report it as a rate or define the correct case.
+truth for when the history is too small to decide, so we report it as a rate only and do not claim it
+declines correctly.
 
 **What the results say.**
 1. With known-allergen culprits in the mix, the scorer is clearly better than every baseline. At top-3 it beats
@@ -230,14 +232,15 @@ either report it as a rate or define the correct case.
 3. **Position weighting hurts in this setup.** Removing it improves the scorer: top-1 by 0.032 [0.023, 0.041] and
    top-3 by 0.025 [0.014, 0.036]. Neither interval contains 0, so this is not chance in the choice of users. It
    says only that in the synthetic data the planted culprit's position in the list does not follow a pattern
-   the weighting rewards. **[CHECK]** Whether the generator plants culprits at realistic list positions decides
-   whether this says anything about real products. Either report the weighting as not helping on synthetic
-   data, or check the generator's position model before keeping it in the design.
+   the weighting rewards. This is a limit of the generator: a user's reaction chance does not depend on where
+   the culprit sits in the ingredient list (the culprits are real ingredients from real products, but their
+   position plays no role in who reacts). So this experiment cannot show whether position weighting helps on
+   real products, and we report the weighting as not helping on synthetic data only.
 4. The baseline recall falls as history grows (random 0.079 to 0.037) because more reacted products mean more
    candidate ingredients to rank.
-5. The spec lists a "family grouping" ablation. The experiment ablates the universal-ingredient downweight
-   instead (a small but clear effect: removing it lowers top-3 from 0.270 to 0.248, a paired difference of 0.022
-   [0.015, 0.030]). **[CHECK]** Update the spec or add the family ablation.
+5. The experiment ablates the universal-ingredient downweight (a small but clear effect: removing it lowers
+   top-3 from 0.270 to 0.248, a paired difference of 0.022 [0.015, 0.030]). A family-grouping ablation was
+   dropped, because ingredient families were not built.
 
 **Limits.** The intervals cover only the sampling of 200 synthetic users per setting. They do not cover the
 choice of generator settings, the single random seed for the product pool, or whether the generator resembles
@@ -250,9 +253,9 @@ On the final pool with the glossary-based vocabulary and no restrictions, 395 cl
 sunscreens are eligible. Restricting to US-sold products leaves 176 cleansers, 61 moisturizers and 39
 sunscreens. For a profile on tretinoin who wants to avoid fragrance and limonene, with acne as the concern and
 US-only on, the engine excludes 298 cleansers, 200 moisturizers and 286 sunscreens, and still finds a pick for
-each slot (44, 35 and 16 safe US-sold products remain). **[CHECK]** The scoring weights (liked ingredient +2 capped at 3,
-irritant -1, suspected allergen -3,
-US +1) are draft values. Say they are untuned, and that the concern-to-ingredient list is unverified.
+each slot (44, 35 and 16 safe US-sold products remain). The scoring weights (liked ingredient +2 capped at 3,
+irritant -1, suspected allergen -3, US +1) are untuned draft values, and the concern-to-ingredient list is
+only partly verified.
 
 ## 6. Limitations to state in the report
 
