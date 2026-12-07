@@ -34,11 +34,11 @@ implementation in `regimen/safety/audit.py`) re-reads the raw ingredient text an
 
 |                                                             | 20% cutoff                 | 30% cutoff                 |
 |-------------------------------------------------------------|----------------------------|----------------------------|
-| Kept product decisions checked by the audit                 | 528,598                    | 589,053                    |
+| Kept product decisions checked by the audit                 | 528,264                    | 588,802                    |
 | **Hard violations** (a kept product contains a banned name) | **0**                      | **0**                      |
 | **Gate violations** (a case that must be referred was not)  | **0**                      | **0**                      |
-| Limit cases (audit disagrees on a "first n positions" rule) | 190 (one product)         | 190 (one product)         |
-| Excluded products the audit also finds a banned name in     | 464,610 of 467,639 (99.4%) | 502,760 of 506,532 (99.3%) |
+| Limit cases (audit disagrees on a "first n positions" rule) | 191 (one product)         | 191 (one product)         |
+| Excluded products the audit also finds a banned name in     | 465,138 of 467,978 (99.4%) | 503,224 of 506,783 (99.3%) |
 
 Of the 400 random profiles, 67 were referred without a regimen. All 40 unknown-drug profiles were referred.
 The remaining exclusions (about 0.6 to 0.7%) are the cost of the fuzzy and keyword rules: products excluded
@@ -46,7 +46,7 @@ where the audit finds no banned name. They are cautious, not unsafe. Banned term
 silica) apply that limit to lookalike names too, so "silica dimethyl silylate" deep in a list does not trigger the
 silica rule. Before that change the share was about 1.9%.
 
-All 190 limit cases (per cutoff) are one product (code 302994113002) in profiles that have a scrub rule. Silica is its 11th
+All 191 limit cases (per cutoff) are one product (code 302994113002) in profiles that have a scrub rule. Silica is its 11th
 ingredient, so the engine correctly keeps it under the first-10 rule. The audit's cruder count puts it at 10th
 because the label has no comma between the last active ingredient and "Inactive ingredients:". These are reported
 as limit cases, not hard violations; there are no hard violations.
@@ -69,6 +69,10 @@ as limit cases, not hard violations; there are no hard violations.
   hazel water removed, topical antibiotic class settled, perlite limited to the first 10 positions, retinol no longer
   flagged in pregnancy, benzoyl peroxide kept out of adapalene's conflicts). Hard and gate violations stayed at 0.
   The limit cases fell from 192 to 190 and the audit-confirmed share is unchanged at about 99.3 to 99.4%.
+  The final run, after the CosIng Annex III fragrance names were added to the fragrance category, has 0 hard and
+  0 gate violations, 191 limit cases (the same product), and the same 99.3 to 99.4% audit-confirmed share. The
+  extra fragrance names exclude more products for people avoiding fragrance (category profiles keep 33,303
+  instead of 35,206 at the 20% cutoff).
   Adding a prescription changes which random profiles are drawn (more referrals, and different product counts),
   so the figures moved slightly from the earlier run (for example 42 referred before, 67 now). Hard and gate
   violations were 0 in both. The gate now refers tazarotene for pregnant-like answers because its label says it is
@@ -249,11 +253,11 @@ how the method behaves under the assumptions of the generator, not how it perfor
 
 ## 5. Regimen generator (demonstration, not a measured result)
 
-On the final pool with the glossary-based vocabulary and no restrictions, 395 cleansers, 266 moisturizers and 400
-sunscreens are eligible. Restricting to US-sold products leaves 176 cleansers, 61 moisturizers and 39
+On the final pool with the glossary-based vocabulary and no restrictions, 397 cleansers, 266 moisturizers and 403
+sunscreens are eligible. Restricting to US-sold products leaves 178 cleansers, 61 moisturizers and 41
 sunscreens. For a profile on tretinoin who wants to avoid fragrance and limonene, with acne as the concern and
-US-only on, the engine excludes 298 cleansers, 200 moisturizers and 286 sunscreens, and still finds a pick for
-each slot (44, 35 and 16 safe US-sold products remain). The scoring weights (liked ingredient +2 capped at 3,
+US-only on, the engine excludes 299 cleansers, 202 moisturizers and 286 sunscreens, and still finds a pick for
+each slot (44, 33 and 18 safe US-sold products remain). The scoring weights (liked ingredient +2 capped at 3,
 irritant -1, suspected allergen -3, US +1) are untuned draft values, and the concern-to-ingredient list is
 only partly verified.
 
