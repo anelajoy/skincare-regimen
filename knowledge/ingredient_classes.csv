@@ -21,18 +21,18 @@ exfoliating acids,exact,betaine salicylate,confident,BHA,
 exfoliating acids,exact,capryloyl salicylic acid,confident,BHA,
 exfoliating acids,exact,gluconolactone,confident,PHA (gentler exfoliant),
 exfoliating acids,exact,lactobionic acid,confident,PHA (gentler exfoliant),
-exfoliating acids,exact,lactic acid,verify,AHA but also a common pH/moisturizing ingredient at low levels: does every use count?,
-exfoliating acids,exact,malic acid,verify,"fruit acid, usually a pH adjuster at low levels",
-exfoliating acids,exact,tartaric acid,verify,"fruit acid, usually a pH adjuster at low levels",
+exfoliating acids,exact,lactic acid,verify,AHA but also a common pH/moisturizing ingredient at low levels: does every use count?,10
+exfoliating acids,exact,malic acid,verify,"fruit acid, usually a pH adjuster at low levels",10
+exfoliating acids,exact,tartaric acid,verify,"fruit acid, usually a pH adjuster at low levels",10
 physical scrubs,exact,pumice,confident,abrasive particles,
 physical scrubs,exact,juglans regia shell powder,confident,abrasive particles,
 physical scrubs,exact,prunus armeniaca seed powder,confident,abrasive particles,
 physical scrubs,exact,prunus amygdalus dulcis shell powder,confident,abrasive particles,
 physical scrubs,exact,oryza sativa bran powder,confident,abrasive particles,
-physical scrubs,exact,polyethylene,verify,"particles that can scrub, but also used as texture/film ingredients: check product type",
+physical scrubs,exact,polyethylene,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
 physical scrubs,exact,perlite,verify,"particles that can scrub, but also used as texture/film ingredients: check product type",
 physical scrubs,exact,jojoba esters,verify,"particles that can scrub, but also used as texture/film ingredients: check product type",
-physical scrubs,exact,sodium bicarbonate,verify,"particles that can scrub, but also used as texture/film ingredients: check product type",
+physical scrubs,exact,sodium bicarbonate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
 high-alcohol astringents,exact,alcohol denat,confident,drying alcohol; counts only if listed near the top of the ingredient list,5
 high-alcohol astringents,exact,isopropyl alcohol,confident,drying alcohol; counts only if listed near the top of the ingredient list,5
 high-alcohol astringents,exact,ethanol,confident,drying alcohol; counts only if listed near the top of the ingredient list,5
@@ -50,3 +50,323 @@ topical antibiotics,exact,doxycycline,verify,"antibiotic or antimicrobial, less 
 topical antibiotics,exact,sulfacetamide,verify,"antibiotic or antimicrobial, less certain it belongs here",
 topical antibiotics,exact,metronidazole,verify,"antibiotic or antimicrobial, less certain it belongs here",
 topical antibiotics,exact,dapsone,verify,"antibiotic or antimicrobial, less certain it belongs here",
+physical scrubs,exact,theobroma cacao shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,sodalite powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,sedimentary rock powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,butyrospermum parkii nut shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,pistacia vera shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,limonia acidissima shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,prunus armeniaca shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,juglans mandshurica shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,glass beads,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,sea salt,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,anadara kagoshimensis shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,lithothamnion corallioides powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,triticum vulgare bran,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,avena sativa hull fiber,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,nacre powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,lithothamnion calcareum powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,quartz powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,diamond powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,glass,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,margarita powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,amethyst powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,prunus cerasus shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,cocos nucifera shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,punica granatum seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,sand,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,topaz,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,wood powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,zea mays cob meal,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,quartz,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,oryza sativa bran,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,nephrite powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,charcoal powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,macadamia integrifolia shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,synthetic ruby powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,corylus avellana shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,conchiolin powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,oryza sativa hull powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,vaccinium macrocarpon seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,avena sativa bran,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,solum diatomeae,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,carya illinoinensis shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,prunus mume seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,feldspar powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,synthetic ruby,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,ostrea shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,olea europaea seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,volcanic ash,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,prunus amygdalus dulcis seed meal,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,oyster shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,rubus idaeus seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,snail shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,silicon carbide,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,mother of pearl,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,alexandrite powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,myristica fragrans shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,zea mays cob powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,coral powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,prunus persica seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,corylus avellana seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,volcanic rock,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,emerald,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,hippophae rhamnoides husk powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,olea europaea husk powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,kurumi kaku,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,coffea arabica seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,argania spinosa shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,castanea crenata shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,carya illinoensis shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,theobroma cacao husk,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,prunus avium seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,prunus avium shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,diatomaceous earth,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,macadamia ternifolia shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,coffea robusta seed powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,lapis lazuli,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,marble powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,garnet powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,egg shell powder,confident,"abrasive particles (EU CosIng ABRASIVE function, hard particle)",
+physical scrubs,exact,charcoal,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,papaver somniferum seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hydrated silica,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,centaurea cyanus seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,castanea crenata pellicle powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,camellia japonica peel powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,vaccinium corymbosum seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,cannabis sativa seedcake,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,beta vulgaris root pulp powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,calophyllum inophyllum seedcake powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,momordica charantia leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hymenaea courbaril seedcoat powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,adansonia digitata seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,perilla frutescens seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,thuja orientalis branch/leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,papaver rhoeas seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,citrus aurantium dulcis flower/leaf/stem powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,salix alba bark powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,araucaria angustifolia seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,calcium sulfate hydrate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,litchi chinensis seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,passiflora incarnata seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,sclerocarya birrea seedcake,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,passiflora edulis seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,carapa guianensis seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,urtica dioica leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,pinus pinaster bark powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,pyrus cydonia seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,prunus amygdalus dulcis seedcoat powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,bletilla striata root/stalk powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,kochia scoparia fruit powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,orbignya phalerata mesocarp powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,crataegus monogyna powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,euterpe oleracea seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,citrus unshiu flower powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,rosa centifolia flower powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,eugenia uniflora leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,cnidium monnieri seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,linum usitatissimum seed flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,polylactic acid,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,matricaria maritima powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,zea mays starch,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,zea mays kernel meal,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,rosa canina seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,calcium phosphate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,secale cereale seed flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,eucalyptus globulus leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,calcium carbonate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,paeonia officinalis flower powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,schinziophyton rautanenii kernel powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,sanguisorba officinalis root/stalk powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,juniperus oxycedrus wood powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,theobroma cacao seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,angelica archangelica seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,tribulus terrestris fruit powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,sesamum indicum seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,magnolia denudata bud powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,citrus nobilis peel powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,agave americana leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,euterpe oleracea pulp powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,chitin,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,ipomoea hederacea seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,mudstone powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,leonurus artemisia powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,coptis chinensis root/stalk powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,vanilla tahitensis seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,phaseolus angularis seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,moroccan lava clay,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,orthoclase,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,helianthus annuus seedcake,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hibiscus sabdariffa flower powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,kaolin,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,silica,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,actinidia chinensis seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,moringa oleifera fruit powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,cannabis sativa seedcake powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,alumina,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,sophora flavescens root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,mangifera indica seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,paeonia lactiflora root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,trichosanthes kirilowii fruit powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,codonopsis pilosula root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,sclerocarya birrea seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,cymbopogon flexuosus leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,glycine max seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,pegmatite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,angelica dahurica root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,colloidal oatmeal,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,scutellaria baicalensis root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,magnesium trisilicate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,arrabidaea chica leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,smilax lancefolia root/stalk powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,atractylodes macrocephala root/stalk powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,artemisia caruifolia powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,vaccinium myrtillus seedcake powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,wollastonite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,acer rubrum bark powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,tricalcium phosphate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,vaccinium macrocarpon seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,salvia hispanica seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,bambusa arundinacea stem powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,virola sebifera seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,mauritia flexuosa pulp powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hydroxyapatite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,theobroma grandiflorum seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,ampelopsis japonica root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,nigella damascena seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,melaleuca alternifolia leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,angelica dahurica seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,symphytum officinale leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,astrocaryum murumuru seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,illite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,argilla,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,persea gratissima seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,oryza sativa germ powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,syringa oblata bark/leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,talc,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,rosa canina seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,luffa cylindrica fruit powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,viola prionantha powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,sillimanite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,vaccinium angustifolium seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,rosa rugosa bud powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,phyllostachys edulis stem powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,amorphophallus konjac root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,prunus persica flower powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,dicalcium phosphate dihydrate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,olea europaea leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,elguea clay,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,triticum vulgare kernel flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,chenopodium quinoa seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,salvia hispanica seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,punica granatum seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,schist,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,sodium silicoaluminate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,bertholletia excelsa seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,phormium tenax seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hordeum vulgare powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,calcium pyrophosphate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,matteuccia struthiopteris bud powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,helianthus annuus seed flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,zea mays seed flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,plantago psyllium husk,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,zirconium silicate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hordeum vulgare seed flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,salt mine mud,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,glycine soja hull,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,dicalcium phosphate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,pinus pinaster seedcake powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,siraitia grosvenorii fruit powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,carapa guaianensis seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,oenothera biennis seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,vanilla planifolia seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,citrullus lanatus seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,chalk,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,nasturtium officinale leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,citrullus lanatus seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,vaccinium vitis-idaea seedcake powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,diospyros kaki leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,annona muricata seedcake powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,astragalus membranaceus root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,avena sativa kernel flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,dolomite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,plantago psyllium husk powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,luffa cylindrica fruit,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,aluminum iron silicates,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hordeum distichon seed flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,aluminum silicate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,cicer arietinum seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,rubus idaeus seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,hippophae rhamnoides seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,attapulgite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,cycas revoluta leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,microcrystalline cellulose,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,persea gratissima fruit powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,olea europaea seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,alluvial mud,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,luffa cylindrica,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,montmorillonite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,glycine soja seed powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,garcinia mangostana peel powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,mentha viridis leaf powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,pyrophyllite,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,avena sativa kernel meal,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,stemona sessifolia root powder,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,calcium sulfate,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,fuller's earth,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,arachis hypogaea flour,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+physical scrubs,exact,juglans regia seed,verify,"CosIng ABRASIVE function, but also a filler or texture ingredient: only counts in the first 10 positions",10
+exfoliating acids,exact,ammonium glycolate,confident,glycolic acid salt (CosIng KERATOLYTIC),
+exfoliating acids,exact,ammonium lactate,verify,"lactic acid salt, used in exfoliating lotions (CosIng KERATOLYTIC): only counts in the first 10 positions: usually a pH adjuster or humectant at low levels",10
+exfoliating acids,exact,thiosalicylic acid,verify,"salicylic acid relative, weaker (CosIng KERATOLYTIC): only counts in the first 10 positions",10
+exfoliating acids,exact,salicylamide,verify,"salicylic acid relative, weaker (CosIng KERATOLYTIC): only counts in the first 10 positions",10
+exfoliating acids,exact,bromelain,verify,"enzyme exfoliant (CosIng KERATOLYTIC), not an acid but conflicts the same way: only counts in the first 10 positions",10
+exfoliating acids,exact,subtilisin,verify,"enzyme exfoliant (CosIng KERATOLYTIC), not an acid but conflicts the same way: only counts in the first 10 positions",10
+exfoliating acids,exact,sutilains,verify,"enzyme exfoliant (CosIng KERATOLYTIC), not an acid but conflicts the same way: only counts in the first 10 positions",10
+exfoliating acids,exact,cellulase,verify,"enzyme exfoliant (CosIng KERATOLYTIC), not an acid but conflicts the same way: only counts in the first 10 positions",10
+exfoliating acids,exact,sodium lactate,verify,"lactic acid salt (CosIng KERATOLYTIC), mostly a humectant or pH adjuster: only counts in the first 10 positions: usually a pH adjuster or humectant at low levels",10
+exfoliating acids,exact,magnesium lactate,verify,"lactic acid salt (CosIng KERATOLYTIC), mostly a humectant or pH adjuster: only counts in the first 10 positions: usually a pH adjuster or humectant at low levels",10
+physical scrubs,exact,elaeis oleifera shell powder,confident,"abrasive particles (EU CosIng EXFOLIATING function, hard shell)",
+physical scrubs,exact,camellia oleifera shell powder,confident,"abrasive particles (EU CosIng EXFOLIATING function, hard shell)",
+physical scrubs,exact,calophyllum inophyllum shell powder,confident,"abrasive particles (EU CosIng EXFOLIATING function, hard shell)",
+physical scrubs,exact,prunus domestica seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,prunus amygdalus dulcis seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,trichilia emetica seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,ximenia americana seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,pyrus cydonia seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,rosa moschata seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,limnanthes alba seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,vigna angularis seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,phaseolus vulgaris seed powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,fragaria virginiana seed,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,cucumis sativus seed,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,gossypium herbaceum seed,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,prosopis velutina seed,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+physical scrubs,exact,fossiliferous limestone powder,verify,"EU CosIng EXFOLIATING function, ground seed or mineral: only counts in the first 10 positions",10
+high-alcohol astringents,exact,sd alcohol 3-a,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 23-f,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 39-b,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 31-a,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 40-c,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 27-b,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 39-a,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 39-c,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 39-d,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 46,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 38-f,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 40-a,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 30,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 37,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 36,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 38-c,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 38-d,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 38-b,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 3-b,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 3-c,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 1,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 40,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 40-b,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 23-a,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 23-h,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5
+high-alcohol astringents,exact,sd alcohol 39,confident,drying alcohol (numbered SD alcohol formula); counts only if listed near the top of the ingredient list,5

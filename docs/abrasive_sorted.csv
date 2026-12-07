@@ -1,0 +1,369 @@
+group,ingredient
+confident,theobroma cacao shell powder
+confident,sodalite powder
+confident,sedimentary rock powder
+confident,butyrospermum parkii nut shell powder
+confident,pistacia vera shell powder
+confident,limonia acidissima shell powder
+confident,prunus armeniaca shell powder
+confident,juglans mandshurica shell powder
+confident,glass beads
+confident,sea salt
+confident,anadara kagoshimensis shell powder
+confident,lithothamnion corallioides powder
+confident,triticum vulgare bran
+confident,avena sativa hull fiber
+confident,nacre powder
+confident,lithothamnion calcareum powder
+confident,quartz powder
+confident,diamond powder
+confident,glass
+confident,margarita powder
+confident,amethyst powder
+confident,prunus cerasus shell powder
+confident,cocos nucifera shell powder
+confident,punica granatum seed powder
+confident,sand
+confident,topaz
+confident,wood powder
+confident,zea mays cob meal
+confident,quartz
+confident,oryza sativa bran
+confident,nephrite powder
+confident,charcoal powder
+confident,macadamia integrifolia shell powder
+confident,synthetic ruby powder
+confident,corylus avellana shell powder
+confident,conchiolin powder
+confident,oryza sativa hull powder
+confident,vaccinium macrocarpon seed powder
+confident,juglans regia shell powder
+confident,avena sativa bran
+confident,solum diatomeae
+confident,carya illinoinensis shell powder
+confident,prunus mume seed powder
+confident,feldspar powder
+confident,synthetic ruby
+confident,ostrea shell powder
+confident,olea europaea seed powder
+confident,volcanic ash
+confident,prunus amygdalus dulcis seed meal
+confident,oyster shell powder
+confident,rubus idaeus seed powder
+confident,snail shell powder
+confident,silicon carbide
+confident,mother of pearl
+confident,alexandrite powder
+confident,myristica fragrans shell powder
+confident,zea mays cob powder
+confident,coral powder
+confident,prunus persica seed powder
+confident,corylus avellana seed powder
+confident,volcanic rock
+confident,emerald
+confident,hippophae rhamnoides husk powder
+confident,olea europaea husk powder
+confident,kurumi kaku
+confident,coffea arabica seed powder
+confident,argania spinosa shell powder
+confident,castanea crenata shell powder
+confident,carya illinoensis shell powder
+confident,theobroma cacao husk
+confident,prunus amygdalus dulcis shell powder
+confident,prunus avium seed powder
+confident,pumice
+confident,prunus avium shell powder
+confident,diatomaceous earth
+confident,macadamia ternifolia shell powder
+confident,prunus armeniaca seed powder
+confident,coffea robusta seed powder
+confident,lapis lazuli
+confident,marble powder
+confident,garnet powder
+confident,egg shell powder
+verify,charcoal
+verify,papaver somniferum seed
+verify,hydrated silica
+verify,centaurea cyanus seed
+verify,castanea crenata pellicle powder
+verify,camellia japonica peel powder
+verify,vaccinium corymbosum seed
+verify,cannabis sativa seedcake
+verify,beta vulgaris root pulp powder
+verify,calophyllum inophyllum seedcake powder
+verify,momordica charantia leaf powder
+verify,hymenaea courbaril seedcoat powder
+verify,adansonia digitata seed powder
+verify,perilla frutescens seed
+verify,thuja orientalis branch/leaf powder
+verify,papaver rhoeas seed
+verify,citrus aurantium dulcis flower/leaf/stem powder
+verify,salix alba bark powder
+verify,araucaria angustifolia seed powder
+verify,calcium sulfate hydrate
+verify,litchi chinensis seed powder
+verify,passiflora incarnata seed powder
+verify,sclerocarya birrea seedcake
+verify,passiflora edulis seed powder
+verify,carapa guianensis seed powder
+verify,urtica dioica leaf powder
+verify,pinus pinaster bark powder
+verify,polyethylene
+verify,pyrus cydonia seed
+verify,prunus amygdalus dulcis seedcoat powder
+verify,bletilla striata root/stalk powder
+verify,kochia scoparia fruit powder
+verify,orbignya phalerata mesocarp powder
+verify,crataegus monogyna powder
+verify,euterpe oleracea seed powder
+verify,citrus unshiu flower powder
+verify,rosa centifolia flower powder
+verify,eugenia uniflora leaf powder
+verify,cnidium monnieri seed powder
+verify,linum usitatissimum seed flour
+verify,polylactic acid
+verify,matricaria maritima powder
+verify,zea mays starch
+verify,zea mays kernel meal
+verify,rosa canina seed
+verify,calcium phosphate
+verify,secale cereale seed flour
+verify,eucalyptus globulus leaf powder
+verify,calcium carbonate
+verify,paeonia officinalis flower powder
+verify,schinziophyton rautanenii kernel powder
+verify,sanguisorba officinalis root/stalk powder
+verify,juniperus oxycedrus wood powder
+verify,theobroma cacao seed powder
+verify,angelica archangelica seed powder
+verify,tribulus terrestris fruit powder
+verify,sesamum indicum seed
+verify,magnolia denudata bud powder
+verify,citrus nobilis peel powder
+verify,agave americana leaf powder
+verify,euterpe oleracea pulp powder
+verify,chitin
+verify,ipomoea hederacea seed powder
+verify,mudstone powder
+verify,leonurus artemisia powder
+verify,coptis chinensis root/stalk powder
+verify,vanilla tahitensis seed
+verify,phaseolus angularis seed
+verify,moroccan lava clay
+verify,orthoclase
+verify,helianthus annuus seedcake
+verify,hibiscus sabdariffa flower powder
+verify,kaolin
+verify,silica
+verify,actinidia chinensis seed
+verify,moringa oleifera fruit powder
+verify,cannabis sativa seedcake powder
+verify,alumina
+verify,sophora flavescens root powder
+verify,mangifera indica seed
+verify,paeonia lactiflora root powder
+verify,trichosanthes kirilowii fruit powder
+verify,codonopsis pilosula root powder
+verify,sclerocarya birrea seed powder
+verify,cymbopogon flexuosus leaf powder
+verify,glycine max seed powder
+verify,pegmatite
+verify,angelica dahurica root powder
+verify,colloidal oatmeal
+verify,scutellaria baicalensis root powder
+verify,magnesium trisilicate
+verify,arrabidaea chica leaf powder
+verify,smilax lancefolia root/stalk powder
+verify,atractylodes macrocephala root/stalk powder
+verify,artemisia caruifolia powder
+verify,vaccinium myrtillus seedcake powder
+verify,wollastonite
+verify,acer rubrum bark powder
+verify,tricalcium phosphate
+verify,vaccinium macrocarpon seed
+verify,salvia hispanica seed powder
+verify,bambusa arundinacea stem powder
+verify,virola sebifera seed powder
+verify,mauritia flexuosa pulp powder
+verify,hydroxyapatite
+verify,theobroma grandiflorum seed powder
+verify,ampelopsis japonica root powder
+verify,nigella damascena seed powder
+verify,melaleuca alternifolia leaf powder
+verify,angelica dahurica seed powder
+verify,symphytum officinale leaf powder
+verify,astrocaryum murumuru seed powder
+verify,illite
+verify,argilla
+verify,persea gratissima seed
+verify,oryza sativa germ powder
+verify,syringa oblata bark/leaf powder
+verify,talc
+verify,rosa canina seed powder
+verify,luffa cylindrica fruit powder
+verify,viola prionantha powder
+verify,sillimanite
+verify,vaccinium angustifolium seed
+verify,rosa rugosa bud powder
+verify,phyllostachys edulis stem powder
+verify,amorphophallus konjac root powder
+verify,prunus persica flower powder
+verify,dicalcium phosphate dihydrate
+verify,olea europaea leaf powder
+verify,elguea clay
+verify,triticum vulgare kernel flour
+verify,chenopodium quinoa seed
+verify,salvia hispanica seed
+verify,punica granatum seed
+verify,schist
+verify,sodium silicoaluminate
+verify,bertholletia excelsa seed powder
+verify,phormium tenax seed
+verify,hordeum vulgare powder
+verify,calcium pyrophosphate
+verify,matteuccia struthiopteris bud powder
+verify,helianthus annuus seed flour
+verify,zea mays seed flour
+verify,plantago psyllium husk
+verify,zirconium silicate
+verify,hordeum vulgare seed flour
+verify,salt mine mud
+verify,glycine soja hull
+verify,dicalcium phosphate
+verify,pinus pinaster seedcake powder
+verify,siraitia grosvenorii fruit powder
+verify,carapa guaianensis seed powder
+verify,oenothera biennis seed
+verify,vanilla planifolia seed powder
+verify,citrullus lanatus seed powder
+verify,chalk
+verify,nasturtium officinale leaf powder
+verify,citrullus lanatus seed
+verify,vaccinium vitis-idaea seedcake powder
+verify,diospyros kaki leaf powder
+verify,annona muricata seedcake powder
+verify,astragalus membranaceus root powder
+verify,avena sativa kernel flour
+verify,dolomite
+verify,plantago psyllium husk powder
+verify,luffa cylindrica fruit
+verify,aluminum iron silicates
+verify,hordeum distichon seed flour
+verify,aluminum silicate
+verify,cicer arietinum seed powder
+verify,rubus idaeus seed
+verify,hippophae rhamnoides seed powder
+verify,attapulgite
+verify,cycas revoluta leaf powder
+verify,microcrystalline cellulose
+verify,persea gratissima fruit powder
+verify,olea europaea seed
+verify,alluvial mud
+verify,luffa cylindrica
+verify,montmorillonite
+verify,glycine soja seed powder
+verify,garcinia mangostana peel powder
+verify,mentha viridis leaf powder
+verify,sodium bicarbonate
+verify,pyrophyllite
+verify,avena sativa kernel meal
+verify,stemona sessifolia root powder
+verify,calcium sulfate
+verify,fuller's earth
+verify,arachis hypogaea flour
+verify,juglans regia seed
+skip,ovum powder
+skip,europium/yttrium oxide sulfide
+skip,ethylene/propylene copolymer
+skip,phellodendron amurense bark
+skip,cocos nucifera fruit
+skip,tungsten oxide
+skip,3-hydroxybutyrate/3-hydroxyhexanoate copolymer
+skip,3-hydroxybutyrate/4-hydroxybutyrate copolymer
+skip,ethyl lactyl retinoate
+skip,calcium trifluoroacetate
+skip,carbonado extract
+skip,silkworm frass
+skip,anthracite extract
+skip,calcium potassium sodium phosphate
+skip,momordica charantia leaf extract
+skip,nannochloropsis oculata powder
+skip,simmondsia chinensis seed extract
+skip,citrus tangerina peel
+skip,streptomyces gougerotii ferment extract
+skip,methacryloyloxypropyl polysilsesquioxane
+skip,indium silver zinc diethyldithiocarbamate nitrate
+skip,aluminum isopropoxide
+skip,dipentaerythrityl hexaisostearate
+skip,achras sapota seed oil
+skip,glycol/sebacic acid copolymer
+skip,chlorophora tinctoria wood extract
+skip,prunus mume fruit
+skip,anacardium occidentale peduncle fiber
+skip,polypropanediol-2
+skip,quercus suber bark
+skip,juglans regia leaf extract
+skip,calcium titanium borosilicate
+skip,vibrio alginolyticus ferment filtrate
+skip,mel powder
+skip,amburana cearensis seed oil
+skip,kiwi fruit extract beta-glucan
+skip,avena sativa kernel extract
+skip,sodium calcium boron phosphate
+skip,avena sativa bran extract
+skip,secale cereale seed extract
+skip,lygodium japonicum spore
+skip,empetrum nigrum flower/fruit/leaf extract
+skip,synthetic wax
+skip,sodium/aluminum hydroxide/oxalate/sulfate
+skip,phaseolus radiatus seed starch
+skip,tin oxide
+skip,melaleuca alternifolia leaf
+skip,polyhydroxybutyrate
+skip,honey powder
+skip,chlorella protothecoides
+skip,luteum ovi powder
+skip,oxidized beta-glucan
+skip,juglans regia leaf
+skip,poria cocos powder
+skip,acidophilus/grape ferment filtrate
+skip,chondrus crispus powder
+skip,tetrahydrojasmonic acid
+skip,hydrogenated poly(c6-20 olefin)
+skip,sodium magnesium fluorosilicate
+skip,hydrolyzed opuntia ficus-indica flower extract
+skip,polydioxanone
+skip,lauryl acrylate/va crosspolymer
+skip,sodium hydroxypropyl starch phosphate
+skip,pumpkin fruit extract beta-glucan
+skip,lactobacillus/papaya fruit ferment extract
+skip,hydrogenated jojoba oil
+skip,platinum powder
+skip,prunus persica fruit extract
+skip,oryza sativa extract
+skip,porphyra umbilicalis powder
+skip,ostrea shell extract
+skip,"1,4-butanediol/succinic acid/adipic acid/hdi copolymer"
+skip,tungsten disulfide
+skip,silicon
+skip,radium ore powder
+skip,marliolide ethyl ether
+skip,lactide
+skip,magnesium sodium fluorosilicate
+skip,humidophila sp. kas 1307
+skip,hydroxybutyric acid/hydroxypentanoic acid copolymer
+skip,starch laurate
+skip,"1,4-butanediol/succinic acid/adipic acid copolymer"
+skip,jojobamidopropyl betaine
+skip,ammonium acryloyldimethyltaurate/laureth-7 methacrylate copolymer
+skip,magnesium potassium fluorosilicate
+skip,triticum vulgare starch
+skip,bambusa arundinacea juice
+skip,sodium tetrahydrojasmonate
+skip,titanium oxynitride
+skip,sodium calcium copper phosphate
+skip,olea europaea fruit
+skip,sodium/aluminum/iron hydroxide/oxalate/sulfate
+skip,magnesium
+skip,copernicia cerifera wax
+skip,calcium

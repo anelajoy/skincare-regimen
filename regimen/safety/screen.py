@@ -105,6 +105,10 @@ class Screen:
                 if name not in self.recognized:
                     unrecognized.append(name)
                     term = term or self._fuzzy_hit(name)  # typos are only checked for unknown names
+                # a banned term with a position limit only counts near the top of the list here too,
+                # so "silica dimethyl silylate" deep in the list does not trigger the "silica" rule
+                if term and position >= self.limits.get(term, len(names) + 1):
+                    term = None
                 if term:
                     possible.append((name, term))
         # "May contain" names (usually colorants) are not in the main list, but the product might have
