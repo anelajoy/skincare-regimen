@@ -52,7 +52,7 @@ Each writes its results to `results/`.
 .venv/bin/python experiments/unknown_screen_report.py                 # what the unknown-ingredient cutoffs do
 ```
 
-The results draft is in `docs/Results_Draft.md`. Its `[CHECK]` flags mark places that need your decision.
+The results are in `docs/Results.md`.
 
 ## Data
 
