@@ -114,11 +114,20 @@ def reason_text(codes: list) -> str:
     return "; ".join(r["text"] + (f" [{r['code']}]" if r["rewritten"] else "") for r in explain(tuple(codes)))
 
 
+def show_referral(gate: dict):
+    """The referral message, then WHY, in plain words with the original code under each reason."""
+    st.error(gate["message"])
+    for r in explain(tuple(gate["reasons"])):
+        st.write(r["text"])
+        if r["rewritten"]:
+            st.caption(r["code"])
+
+
 def product_answer(check: dict):
     """Shows what check_product found, in plain words."""
     gate = check["gate"]
     if check["status"] is None:
-        st.error(gate["message"])
+        show_referral(gate)
         return
     if gate["action"] == "FLAG":
         st.warning(gate["message"])
@@ -321,12 +330,7 @@ def unknown_prescription_notice(names: list):
 def show_regimen(result: dict):
     gate = result["gate"]
     if gate["action"] == "REFER":
-        st.error(gate["message"])
-        with st.expander("Why"):
-            for r in explain(tuple(gate["reasons"])):
-                st.write(r["text"])
-                if r["rewritten"]:
-                    st.caption(r["code"])
+        show_referral(gate)
         return
     if gate["action"] == "FLAG":
         st.warning(gate["message"])

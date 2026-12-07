@@ -128,6 +128,7 @@ def asked_about(product_text, pregnancy="not_pregnant", **profile_fields):
     at.session_state["f_pregnancy"] = {"not_pregnant": "Not pregnant", "pregnant": "Pregnant"}[pregnancy]
     at.session_state["f_concerns"] = profile["concerns"]
     at.session_state["f_ingredients"] = ", ".join(profile["avoid_ingredients"])
+    at.session_state["f_prescriptions"] = profile["prescriptions"]
     return at.run()
 
 
@@ -285,3 +286,12 @@ def test_a_retinoid_user_is_reminded_that_burning_can_be_irritation_not_allergy(
     at = paste(at, "paste_reacted_0", "aqua, parfum, glycerin, dimethicone")
     next(s for s in at.selectbox if s.key == "symptom_0").select("burning or stinging").run()
     assert any("retinoid" in c.value and "irritation" in c.value for c in at.caption)
+
+
+def test_a_referral_on_the_product_check_says_why():
+    at = asked_about("Totally Made Up Cream 9000", pregnancy="pregnant", prescriptions=["isotretinoin"])
+    next(t for t in at.text_area if t.key == "paste_0").set_value("aqua, glycerin, dimethicone").run()
+    texts = [m.value for m in at.markdown]
+    assert not at.exception
+    assert len(at.error) == 1 and "clinician" in at.error[0].value
+    assert any("isotretinoin" in t for t in texts)
